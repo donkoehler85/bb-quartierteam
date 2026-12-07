@@ -182,6 +182,10 @@ textarea{resize:vertical;min-height:5rem}
 .stat-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem 1.4rem}
 .stat-card .num{font-size:2rem;font-weight:700;color:var(--primary)}
 .stat-card .lbl{font-size:.82rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;margin-top:.1rem}
+.stat-tile{cursor:pointer;text-align:left;border:2px solid transparent;transition:border-color .18s,box-shadow .18s}
+.stat-tile:hover{border-color:var(--primary);box-shadow:0 4px 12px rgba(18,41,74,.1)}
+.stat-tile.tile-active{border-color:var(--primary);box-shadow:0 4px 12px rgba(18,41,74,.15)}
+.ma-tag{display:inline-flex;align-items:center;gap:.25rem;background:#e0e7ff;color:#3730a3;border-radius:999px;font-size:.75rem;font-weight:700;padding:.15rem .55rem;margin-left:.4rem}
 
 /* ---- Password change notice ---- */
 .pw-change-banner{background:var(--warn-soft);border:1.5px solid #e8c980;border-radius:var(--radius);padding:1rem 1.2rem;margin-bottom:1.5rem;display:flex;gap:.8rem;align-items:flex-start}
@@ -698,23 +702,23 @@ textarea{resize:vertical;min-height:5rem}
       </div>
 
       <!-- Stat-Tiles -->
-      <div class="dash-grid">
-        <div class="stat-card">
-          <div class="num" style="color:var(--bad)">5</div>
+      <div class="dash-grid" id="vw-stat-grid">
+        <button class="stat-card stat-tile" onclick="vwTileFilter('offen')" id="tile-offen">
+          <div class="num" id="tile-num-offen" style="color:var(--bad)">–</div>
           <div class="lbl">Offene Meldungen</div>
-        </div>
-        <div class="stat-card">
-          <div class="num" style="color:var(--warn)">3</div>
+        </button>
+        <button class="stat-card stat-tile" onclick="vwTileFilter('nicht-zugewiesen')" id="tile-unassigned">
+          <div class="num" id="tile-num-unassigned" style="color:var(--warn)">–</div>
           <div class="lbl">Nicht zugewiesen</div>
-        </div>
-        <div class="stat-card">
-          <div class="num" style="color:var(--ok)">12</div>
+        </button>
+        <button class="stat-card stat-tile" onclick="vwTileFilter('woche')" id="tile-woche">
+          <div class="num" id="tile-num-woche" style="color:var(--ok)">–</div>
           <div class="lbl">Diese Woche erledigt</div>
-        </div>
-        <div class="stat-card">
-          <div class="num">2</div>
-          <div class="lbl">Mitarbeiter aktiv</div>
-        </div>
+        </button>
+        <button class="stat-card stat-tile" onclick="vwTileFilter('alle')" id="tile-alle">
+          <div class="num" id="tile-num-alle">–</div>
+          <div class="lbl">Alle Meldungen</div>
+        </button>
       </div>
 
       <!-- Tabs innerhalb Verwaltung -->
@@ -727,7 +731,10 @@ textarea{resize:vertical;min-height:5rem}
       <!-- Meldungen-Tab -->
       <div id="vt-meldungen">
         <div class="card">
-          <div class="card-title">Alle Bewohner-Meldungen</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-bottom:.8rem">
+            <div class="card-title" style="margin:0" id="vw-ticket-card-title">Alle Bewohner-Meldungen</div>
+            <button class="btn ghost sm" id="vw-filter-reset" onclick="vwTileFilter('alle')" style="display:none">✕ Filter zurücksetzen</button>
+          </div>
           <div style="margin-bottom:.8rem;display:flex;gap:.5rem;flex-wrap:wrap">
             <select style="font-size:.85rem;padding:.35rem .6rem;border:1px solid var(--line);border-radius:4px" id="vw-filter-status" onchange="renderVwTickets()">
               <option value="">Alle Status</option>
@@ -1287,6 +1294,7 @@ function showVwDashboard() {
   document.getElementById('vw-dashboard').style.display='';
   document.getElementById('vw-role-label').textContent = vwSession.name;
   document.getElementById('breadcrumb-role').textContent = 'Verwaltung \u2013 ' + vwSession.name;
+  updateVwTiles();
   renderVwTickets();
   renderVwMa();
 }
@@ -1310,42 +1318,123 @@ function vwTab(id, btn) {
 }
 
 // =====================================================================
+// VERWALTUNG TILES + FILTER
+// =====================================================================
+var vwActiveTile = 'alle';
+
+function updateVwTiles() {
+  var now = new Date();
+  var weekAgo = new Date(now); weekAgo.setDate(now.getDate() - 7);
+  var offen       = DEMO_TICKETS.filter(function(t){ return t.status !== 'erledigt'; }).length;
+  var unassigned  = DEMO_TICKETS.filter(function(t){ return t.status !== 'erledigt' && !t.assignee; }).length;
+  var doneWeek    = DEMO_TICKETS.filter(function(t){ return t.status === 'erledigt'; }).length;
+  var alle        = DEMO_TICKETS.length;
+  document.getElementById('tile-num-offen').textContent     = offen;
+  document.getElementById('tile-num-unassigned').textContent = unassigned;
+  document.getElementById('tile-num-woche').textContent     = doneWeek;
+  document.getElementById('tile-num-alle').textContent      = alle;
+}
+
+function vwTileFilter(type) {
+  vwActiveTile = type;
+  // Tile-Highlighting
+  ['tile-offen','tile-unassigned','tile-woche','tile-alle'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) el.classList.remove('tile-active');
+  });
+  var tileMap = {'offen':'tile-offen','nicht-zugewiesen':'tile-unassigned','woche':'tile-woche','alle':'tile-alle'};
+  if (tileMap[type]) { var t = document.getElementById(tileMap[type]); if(t) t.classList.add('tile-active'); }
+
+  // Meldungen-Tab aktivieren
+  vwTab('meldungen', document.getElementById('vt-btn-meldungen'));
+
+  // Status-Filter-Select anpassen
+  var sel = document.getElementById('vw-filter-status');
+  var prioSel = document.getElementById('vw-filter-prio');
+  if (sel) sel.value = '';
+  if (prioSel) prioSel.value = '';
+
+  // Titel & Reset-Button
+  var titles = {
+    'offen': 'Offene Meldungen',
+    'nicht-zugewiesen': 'Nicht zugewiesene Meldungen',
+    'woche': 'Erledigte Meldungen',
+    'alle': 'Alle Bewohner-Meldungen'
+  };
+  var titleEl = document.getElementById('vw-ticket-card-title');
+  var resetBtn = document.getElementById('vw-filter-reset');
+  if (titleEl) titleEl.textContent = titles[type] || 'Alle Bewohner-Meldungen';
+  if (resetBtn) resetBtn.style.display = type !== 'alle' ? '' : 'none';
+
+  renderVwTickets();
+}
+
+// =====================================================================
 // VERWALTUNG TICKETS
 // =====================================================================
 function renderVwTickets() {
   var statusFilter = (document.getElementById('vw-filter-status')||{}).value||'';
-  var prioFilter = (document.getElementById('vw-filter-prio')||{}).value||'';
+  var prioFilter   = (document.getElementById('vw-filter-prio')||{}).value||'';
   var tickets = DEMO_TICKETS.slice();
-  if (statusFilter) tickets = tickets.filter(function(t){return t.status===statusFilter;});
-  if (prioFilter)   tickets = tickets.filter(function(t){return t.prio===prioFilter;});
-  var prioBadge  = function(p){return {notfall:'\ud83d\udea8 Notfall',hoch:'\ud83d\udd34 Hoch',mittel:'\ud83d\udfe1 Mittel',niedrig:'\ud83d\udfe2 Niedrig'}[p]||p;};
-  var statusBadge = function(s){return {'offen':'badge-open','inbearbeitung':'badge-inprog','erledigt':'badge-done'}[s]||'badge-open';};
-  var statusLabel = function(s){return {'offen':'Offen','inbearbeitung':'In Bearbeitung','erledigt':'Erledigt'}[s]||s;};
+
+  // Kachel-Filter zuerst anwenden
+  if (vwActiveTile === 'offen') {
+    tickets = tickets.filter(function(t){ return t.status !== 'erledigt'; });
+  } else if (vwActiveTile === 'nicht-zugewiesen') {
+    tickets = tickets.filter(function(t){ return t.status !== 'erledigt' && !t.assignee; });
+  } else if (vwActiveTile === 'woche') {
+    tickets = tickets.filter(function(t){ return t.status === 'erledigt'; });
+  }
+
+  // Dropdown-Filter zus\u00e4tzlich
+  if (statusFilter) tickets = tickets.filter(function(t){ return t.status === statusFilter; });
+  if (prioFilter)   tickets = tickets.filter(function(t){ return t.prio === prioFilter; });
+
+  var prioBadge  = function(p){ return {notfall:'&#128680; Notfall',hoch:'&#128308; Hoch',mittel:'&#129473; Mittel',niedrig:'&#129474; Niedrig'}[p]||p; };
+  var statusBadge = function(s){ return {'offen':'badge-open','inbearbeitung':'badge-inprog','erledigt':'badge-done'}[s]||'badge-open'; };
+  var statusLabel = function(s){ return {'offen':'Offen','inbearbeitung':'In Bearbeitung','erledigt':'Erledigt'}[s]||s; };
+
   var list = document.getElementById('vw-ticket-list');
   list.innerHTML = '';
+
+  if (!tickets.length) {
+    list.innerHTML = '<p style="color:var(--ink-soft);font-size:.9rem;padding:.5rem 0">Keine Meldungen gefunden.</p>';
+    return;
+  }
+
   tickets.forEach(function(t) {
     var div = document.createElement('div');
-    div.className = 'item' + (t.prio==='notfall'||t.prio==='hoch'?' item-urgent':'');
+    div.className = 'item' + (t.prio==='notfall'||t.prio==='hoch' ? ' item-urgent' : '');
+
     var assigneeHtml = t.assignee
-      ? '&nbsp;&middot; Zust&auml;ndig: ' + t.assignee
+      ? ' <span class="ma-tag">&#128100; ' + t.assignee + '</span>'
       : '&nbsp;&middot; <strong style="color:var(--bad)">Nicht zugewiesen</strong>';
-    var proofHtml = t.proof ? '&nbsp;&middot; <span style="color:var(--ok)">&#128248; Nachweis vorhanden</span>' : '';
+    var proofHtml = t.proof
+      ? '&nbsp;&middot; <span style="color:var(--ok)">&#128248; Nachweis</span>' : '';
+
     div.innerHTML =
-      '<div>'
-      + '<div style="font-weight:700">' + t.id + ' &middot; ' + t.cat + ' &ndash; ' + t.bereich + '</div>'
+      '<div style="flex:1;min-width:0">'
+      + '<div style="font-weight:700;display:flex;align-items:center;flex-wrap:wrap;gap:.3rem">'
+      + t.id + ' &middot; ' + t.cat + ' &ndash; ' + t.bereich
+      + (t.assignee ? ' <span class="ma-tag">&#128100; ' + t.assignee + '</span>' : '')
+      + '</div>'
       + '<div class="item-meta">'
       + '<span class="badge ' + statusBadge(t.status) + '">' + statusLabel(t.status) + '</span>'
       + '&nbsp;' + prioBadge(t.prio) + ' &middot; ' + t.date
-      + assigneeHtml + proofHtml
+      + (t.assignee ? '' : '&nbsp;&middot; <strong style="color:var(--bad)">Nicht zugewiesen</strong>')
+      + proofHtml
       + '</div>'
       + '<div style="font-size:.82rem;color:var(--ink-soft);margin-top:.2rem">' + t.desc + '</div>'
       + '</div>'
       + '<div class="item-actions">'
       + (t.status !== 'erledigt' ? '<button class="btn sm secondary vw-assign-btn">Zuweisen</button>' : '')
       + '</div>';
+
     if (t.status !== 'erledigt') {
       var btn = div.querySelector('.vw-assign-btn');
-      (function(tid, tlabel){ btn.addEventListener('click', function(){ openAssignModal(tid, tlabel); }); })(t.id, t.cat + ' \u2013 ' + t.bereich);
+      (function(tid, tlabel){
+        btn.addEventListener('click', function(){ openAssignModal(tid, tlabel); });
+      })(t.id, t.cat + ' \u2013 ' + t.bereich);
     }
     list.appendChild(div);
   });
@@ -1406,6 +1495,7 @@ function confirmAssign() {
     ticket.status = 'inbearbeitung';
   }
   closeAssignModal();
+  updateVwTiles();
   renderVwTickets();
 }
 
