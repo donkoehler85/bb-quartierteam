@@ -1,0 +1,1425 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verwaltungsportal – B&amp;B QuartierTeam</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preload" href="../fonts/Barlow-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* ---- Design-Tokens (aus V4 + Portal) ---- */
+:root{
+  --primary:#12294A;
+  --primary-deep:#0C1B38;
+  --secondary:#3A5078;
+  --accent:#B5C0D6;
+  --surface:#F2F4F8;
+  --ink:#0C1B38;
+  --ink-soft:#4A5A78;
+  --line:#D5DBE5;
+  --white:#fff;
+  --ok:#14794a;
+  --ok-soft:#e2f5ec;
+  --warn:#9a5b00;
+  --warn-soft:#fff1d6;
+  --bad:#b3261e;
+  --bad-soft:#fde8e6;
+  --f:'Barlow',system-ui,sans-serif;
+  --radius:6px;
+}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/Barlow-Regular.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/Barlow-Medium.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/Barlow-Bold.woff2) format('woff2')}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--surface);color:var(--ink);font-family:var(--f);font-size:1rem;line-height:1.5;overflow-x:hidden}
+h1,h2,h3,h4{margin:0;line-height:1.15}
+p{margin:0}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+
+/* ---- Utilities ---- */
+.visually-hidden{position:absolute;width:1px;height:1px;clip:rect(0,0,0,0);overflow:hidden;white-space:nowrap}
+
+/* ---- Top-Header ---- */
+.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:75rem;margin:0 auto;padding:.6rem 1.2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.logo{height:3rem;width:auto}
+.top-nav{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.top-nav a{font-weight:700;font-size:.9rem;color:var(--ink-soft);padding:.3rem 0;border-bottom:2px solid transparent;white-space:nowrap}
+.top-nav a:hover{color:var(--primary);border-bottom-color:var(--primary)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;font-family:var(--f);font-weight:700;font-size:.95rem;text-decoration:none;padding:.65rem 1.3rem;border:2px solid var(--primary);background:var(--primary);color:#fff;cursor:pointer;border-radius:var(--radius);transition:background .18s,transform .18s,box-shadow .18s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(18,41,74,.2)}
+.btn.ghost{background:transparent;color:var(--primary)}
+.btn.ghost:hover{background:var(--primary);color:#fff}
+.btn.sm{padding:.45rem .9rem;font-size:.85rem}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.secondary{background:var(--secondary);border-color:var(--secondary);color:#fff}
+.btn:disabled{opacity:.5;cursor:default;transform:none;box-shadow:none}
+
+/* ---- Portal-Hero ---- */
+.portal-hero{background:var(--primary);color:#fff;padding:2.5rem 1.2rem}
+.portal-hero .in{max-width:75rem;margin:0 auto}
+.portal-hero h1{font-size:clamp(1.6rem,.8rem + 2.5vw,2.6rem);font-weight:400;text-transform:uppercase;letter-spacing:.02em}
+.portal-hero h1 b{font-weight:700}
+.portal-hero p{color:var(--accent);margin-top:.5rem;font-size:1.05rem}
+
+/* ---- Tab-Bar ---- */
+.tabbar{background:#fff;border-bottom:2px solid var(--line);position:sticky;top:4.6rem;z-index:20}
+.tabbar .in{max-width:75rem;margin:0 auto;padding:0 1.2rem;display:flex;gap:0;overflow-x:auto;scrollbar-width:none}
+.tabbar .in::-webkit-scrollbar{display:none}
+.tab-btn{font-family:var(--f);font-weight:700;font-size:.95rem;color:var(--ink-soft);background:none;border:none;border-bottom:3px solid transparent;padding:.9rem 1.4rem;cursor:pointer;white-space:nowrap;transition:color .18s,border-color .18s;margin-bottom:-2px}
+.tab-btn:hover{color:var(--primary)}
+.tab-btn.active{color:var(--primary);border-bottom-color:var(--primary)}
+.tab-btn .tab-icon{margin-right:.4rem;font-size:1.1em}
+
+/* ---- Main content ---- */
+.main{max-width:75rem;margin:0 auto;padding:2rem 1.2rem 4rem}
+
+/* ---- Tab Panels ---- */
+.panel{display:none}
+.panel.active{display:block}
+
+/* ---- Cards ---- */
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.5rem}
+.card-title{font-size:1.1rem;font-weight:700;margin-bottom:1rem;color:var(--primary)}
+
+/* ---- Forms ---- */
+.form-group{display:flex;flex-direction:column;gap:.35rem;margin-bottom:1rem}
+.form-group:last-child{margin-bottom:0}
+label{font-weight:700;font-size:.88rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em}
+input[type=text],input[type=email],input[type=password],input[type=tel],select,textarea{
+  width:100%;padding:.7rem .9rem;border:1.5px solid var(--line);border-radius:var(--radius);
+  background:#fff;color:var(--ink);font-size:1rem;transition:border-color .18s
+}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);outline:none}
+input[type=file]{padding:.5rem 0}
+textarea{resize:vertical;min-height:5rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:540px){.form-row{grid-template-columns:1fr}}
+.form-hint{font-size:.82rem;color:var(--ink-soft)}
+.required{color:var(--bad)}
+
+/* ---- Alerts ---- */
+.alert{padding:.8rem 1rem;border-radius:var(--radius);font-size:.92rem;margin-bottom:1rem}
+.alert-ok{background:var(--ok-soft);color:var(--ok);border:1px solid #9edbc1}
+.alert-warn{background:var(--warn-soft);color:var(--warn);border:1px solid #e8c980}
+.alert-bad{background:var(--bad-soft);color:var(--bad);border:1px solid #f0a09b}
+.alert-info{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+
+/* ---- Steps ---- */
+.step-nav{display:flex;align-items:center;gap:.5rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.step{display:flex;align-items:center;gap:.4rem;font-size:.88rem;font-weight:700;color:var(--ink-soft)}
+.step-num{width:1.8rem;height:1.8rem;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0}
+.step.active .step-num{background:var(--primary);border-color:var(--primary);color:#fff}
+.step.done .step-num{background:var(--ok);border-color:var(--ok);color:#fff}
+.step-sep{flex:1;height:2px;background:var(--line);min-width:1rem}
+
+/* ---- Status-Badges ---- */
+.badge{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .6rem;border-radius:999px;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.badge-open{background:#dbeafe;color:#1e40af}
+.badge-done{background:var(--ok-soft);color:var(--ok)}
+.badge-inprog{background:var(--warn-soft);color:var(--warn)}
+.badge-impossible{background:var(--bad-soft);color:var(--bad)}
+
+/* ---- Priority-Badges ---- */
+.prio-low{color:var(--ok);font-weight:700;font-size:.82rem}
+.prio-mid{color:var(--warn);font-weight:700;font-size:.82rem}
+.prio-high{color:var(--bad);font-weight:700;font-size:.82rem}
+
+/* ---- Ticket/Task list ---- */
+.item-list{display:flex;flex-direction:column;gap:.75rem;margin-top:1rem}
+.item{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1rem 1.2rem;display:grid;grid-template-columns:1fr auto;gap:.5rem 1rem;align-items:start}
+.item-meta{font-size:.82rem;color:var(--ink-soft);margin-top:.2rem}
+.item-actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.item-urgent{border-left:4px solid var(--bad)}
+
+/* ---- Time-Account ---- */
+.time-bar-wrap{background:var(--surface);border-radius:999px;height:.7rem;overflow:hidden;margin:.4rem 0}
+.time-bar{height:100%;border-radius:999px;transition:width .4s}
+.time-bar.ok{background:var(--ok)}
+.time-bar.warn{background:#f59e0b}
+.time-bar.bad{background:var(--bad)}
+
+/* ---- Photo-upload ---- */
+.photo-box{border:2px dashed var(--line);border-radius:var(--radius);padding:1.5rem;text-align:center;cursor:pointer;transition:border-color .18s;background:var(--surface)}
+.photo-box:hover,.photo-box.drag{border-color:var(--primary)}
+.photo-preview{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.8rem}
+.photo-thumb{width:5rem;height:5rem;object-fit:cover;border-radius:4px;border:1px solid var(--line)}
+.photo-remove{background:var(--bad);color:#fff;border:none;border-radius:50%;width:1.3rem;height:1.3rem;cursor:pointer;font-size:.7rem;line-height:1;display:flex;align-items:center;justify-content:center;margin-top:.2rem}
+
+/* ---- Timer ---- */
+.timer-display{font-size:2.2rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--primary);letter-spacing:.04em}
+.timer-controls{display:flex;gap:.6rem;margin-top:.8rem;flex-wrap:wrap}
+
+/* ---- Login box ---- */
+.login-wrap{max-width:28rem;margin:3rem auto 0}
+.login-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:2rem 2rem 2.5rem}
+.login-card h2{font-size:1.3rem;font-weight:700;margin-bottom:.3rem;color:var(--primary)}
+.login-card .sub{font-size:.9rem;color:var(--ink-soft);margin-bottom:1.5rem}
+.login-role-badge{display:inline-block;padding:.25rem .75rem;border-radius:999px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:1rem}
+.role-bewohner{background:#dbeafe;color:#1e40af}
+.role-mitarbeiter{background:#dcfce7;color:#15803d}
+.role-verwaltung{background:#ede9fe;color:#6d28d9}
+
+/* ---- Login Landing ---- */
+.login-landing{max-width:52rem;margin:3rem auto 0;padding:0 1rem}
+.login-landing h2{font-size:1.4rem;font-weight:700;color:var(--primary);margin-bottom:.4rem}
+.login-landing .sub{color:var(--ink-soft);font-size:.95rem;margin-bottom:2rem}
+.role-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem}
+.role-card{background:#fff;border:2px solid var(--line);border-radius:var(--radius);padding:1.6rem 1.4rem;cursor:pointer;transition:border-color .18s,box-shadow .18s;text-align:left}
+.role-card:hover{border-color:var(--primary);box-shadow:0 4px 16px rgba(18,41,74,.12)}
+.role-card .rc-icon{font-size:2.2rem;margin-bottom:.8rem}
+.role-card .rc-title{font-size:1.05rem;font-weight:700;color:var(--primary);margin-bottom:.3rem}
+.role-card .rc-desc{font-size:.85rem;color:var(--ink-soft)}
+.role-card .rc-badge{margin-bottom:.6rem}
+
+/* ---- Dashboard grid ---- */
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;margin-bottom:1.5rem}
+.stat-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem 1.4rem}
+.stat-card .num{font-size:2rem;font-weight:700;color:var(--primary)}
+.stat-card .lbl{font-size:.82rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;margin-top:.1rem}
+
+/* ---- Password change notice ---- */
+.pw-change-banner{background:var(--warn-soft);border:1.5px solid #e8c980;border-radius:var(--radius);padding:1rem 1.2rem;margin-bottom:1.5rem;display:flex;gap:.8rem;align-items:flex-start}
+.pw-change-banner svg{flex-shrink:0;margin-top:.1rem}
+
+/* ---- Responsive ---- */
+@media(max-width:600px){
+  .item{grid-template-columns:1fr}
+  .login-card{padding:1.4rem 1.2rem 2rem}
+}
+@media(max-width:420px){
+  .tab-btn{font-size:.82rem;padding:.8rem .9rem}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP HEADER -->
+<header class="top">
+  <div class="in">
+    <a href="../index.html" aria-label="B&amp;B QuartierTeam – zurück zur Website">
+      <img class="logo" src="../img/logo.png" alt="B&amp;B QuartierTeam">
+    </a>
+    <nav class="top-nav" aria-label="Portal-Navigation">
+      <a href="../index.html">← Website</a>
+      <span style="color:var(--line)">|</span>
+      <strong style="color:var(--primary)">Verwaltungsportal</strong>
+    </nav>
+  </div>
+</header>
+
+<!-- PORTAL HERO -->
+<div class="portal-hero" role="banner">
+  <div class="in">
+    <h1>Verwaltungs<b>portal</b></h1>
+    <p>Bewohner · Mitarbeiter · Verwaltung – bitte Bereich wählen und anmelden</p>
+  </div>
+</div>
+
+<!-- BREADCRUMB BAR (wird per JS befüllt) -->
+<div id="breadcrumb-bar" style="display:none;background:#fff;border-bottom:1px solid var(--line);padding:.5rem 1.2rem">
+  <div style="max-width:75rem;margin:0 auto;display:flex;align-items:center;gap:.5rem;font-size:.88rem;color:var(--ink-soft)">
+    <button onclick="goHome()" style="background:none;border:none;cursor:pointer;color:var(--primary);font-weight:700;font-size:.88rem;padding:0">Portal-Start</button>
+    <span>›</span>
+    <span id="breadcrumb-role" style="color:var(--ink)"></span>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main class="main" id="main-content">
+
+  <!-- ========== LANDING: ROLLENAUSWAHL ========== -->
+  <section id="panel-landing" class="panel active" aria-label="Rollenauswahl">
+    <div class="login-landing">
+      <h2>Willkommen im Verwaltungsportal</h2>
+      <p class="sub">Bitte wählen Sie Ihren Bereich, um sich anzumelden.</p>
+      <div class="role-cards">
+
+        <button class="role-card" onclick="goToRole('bewohner')">
+          <div class="rc-icon">🏠</div>
+          <div class="rc-badge"><span class="login-role-badge role-bewohner">Bewohner</span></div>
+          <div class="rc-title">Schaden melden</div>
+          <div class="rc-desc">Mängel, Reparaturanfragen oder Reinigungsbedarf im Objekt melden und Status abfragen.</div>
+        </button>
+
+        <button class="role-card" onclick="goToRole('mitarbeiter')">
+          <div class="rc-icon">🔧</div>
+          <div class="rc-badge"><span class="login-role-badge role-mitarbeiter">Mitarbeiter</span></div>
+          <div class="rc-title">Mitarbeiter-Login</div>
+          <div class="rc-desc">Aufgaben einsehen, Leistungsnachweise erfassen und Arbeitszeitkonto verwalten.</div>
+        </button>
+
+        <button class="role-card" onclick="goToRole('verwaltung')">
+          <div class="rc-icon">🏢</div>
+          <div class="rc-badge"><span class="login-role-badge role-verwaltung">Verwaltung</span></div>
+          <div class="rc-title">Verwaltungs-Login</div>
+          <div class="rc-desc">Alle Meldungen, Mitarbeiterübersicht, Nutzerverwaltung und Administrationsfunktionen.</div>
+        </button>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== PANEL A: BEWOHNER ========== -->
+  <section id="panel-bewohner" class="panel" aria-label="Bereich Bewohner">
+
+    <!-- BEWOHNER LOGIN -->
+    <div id="bew-login" class="login-wrap">
+      <div class="login-card">
+        <span class="login-role-badge role-bewohner">Bewohner</span>
+        <h2>Schaden oder Mangel melden</h2>
+        <p class="sub">Melden Sie sich mit Ihrer Wohnungs-ID und PIN an. Diese erhalten Sie von Ihrer Hausverwaltung.</p>
+        <form onsubmit="loginBewohner(event)" novalidate>
+          <div class="form-group">
+            <label for="bew-wohnungs-id">Wohnungs-ID</label>
+            <input type="text" id="bew-wohnungs-id" required autocomplete="username" placeholder="z.B. MST12-WG04">
+          </div>
+          <div class="form-group">
+            <label for="bew-pin">PIN</label>
+            <input type="password" id="bew-pin" required autocomplete="current-password" placeholder="4–6-stellige PIN">
+          </div>
+          <div id="bew-login-err" class="alert alert-bad" style="display:none"></div>
+          <button type="submit" class="btn" style="width:100%;margin-top:.5rem">Anmelden</button>
+        </form>
+        <p style="font-size:.82rem;color:var(--ink-soft);margin-top:1rem">PIN vergessen? Wenden Sie sich an Ihre Hausverwaltung.</p>
+        <div class="alert alert-info" style="margin-top:1rem;font-size:.82rem">
+          <strong>Demo-Zugänge:</strong><br>
+          Wohnungs-ID: <code>MST12-WG04</code> · PIN: <code>1234</code>
+        </div>
+      </div>
+    </div>
+
+    <!-- BEWOHNER BEREICH (nach Login) -->
+    <div id="bewohner-bereich" style="display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;margin-bottom:1.5rem">
+        <div>
+          <h2 style="font-size:1.3rem;font-weight:700;color:var(--primary)" id="bew-greeting">Mein Bereich</h2>
+          <p style="font-size:.88rem;color:var(--ink-soft)" id="bew-subline">Musterstraße 12, Wohnung 04</p>
+        </div>
+        <button class="btn ghost sm" onclick="logoutBewohner()">Abmelden</button>
+      </div>
+
+      <!-- SCHRITT-STEUERUNG -->
+      <div id="bewohner-meldung" style="max-width:46rem">
+        <div class="step-nav" id="step-nav" aria-label="Fortschritt">
+          <div class="step active" id="s1"><span class="step-num" aria-label="Schritt 1">1</span>Kategorie</div>
+          <div class="step-sep"></div>
+          <div class="step" id="s2"><span class="step-num" aria-label="Schritt 2">2</span>Details</div>
+          <div class="step-sep"></div>
+          <div class="step" id="s3"><span class="step-num" aria-label="Schritt 3">3</span>Absenden</div>
+        </div>
+
+        <!-- Schritt 1: Kategorie -->
+        <div id="bew-step1">
+          <div class="card">
+            <div class="card-title">Mangel oder Schaden melden</div>
+            <p style="color:var(--ink-soft);font-size:.93rem;margin-bottom:1.2rem">Wählen Sie die Kategorie – das Objekt/Haus wird automatisch erkannt.</p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.8rem">
+              <button class="cat-btn" onclick="selectCat('Reinigung')" style="background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);padding:1rem;text-align:left;cursor:pointer;transition:border-color .18s">
+                <div style="font-size:1.5rem;margin-bottom:.4rem">🧹</div>
+                <div style="font-weight:700;font-size:.95rem">Reinigung</div>
+                <div style="font-size:.8rem;color:var(--ink-soft)">Schmutz, Verunreinigung</div>
+              </button>
+              <button class="cat-btn" onclick="selectCat('Reparaturanfrage')" style="background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);padding:1rem;text-align:left;cursor:pointer;transition:border-color .18s">
+                <div style="font-size:1.5rem;margin-bottom:.4rem">🔨</div>
+                <div style="font-weight:700;font-size:.95rem">Reparaturanfrage</div>
+                <div style="font-size:.8rem;color:var(--ink-soft)">Schaden, Defekt</div>
+              </button>
+              <button class="cat-btn" onclick="selectCat('Beleuchtung')" style="background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);padding:1rem;text-align:left;cursor:pointer;transition:border-color .18s">
+                <div style="font-size:1.5rem;margin-bottom:.4rem">💡</div>
+                <div style="font-weight:700;font-size:.95rem">Beleuchtung</div>
+                <div style="font-size:.8rem;color:var(--ink-soft)">Ausfall, Flackern</div>
+              </button>
+              <button class="cat-btn" onclick="selectCat('Außenanlage')" style="background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);padding:1rem;text-align:left;cursor:pointer;transition:border-color .18s">
+                <div style="font-size:1.5rem;margin-bottom:.4rem">🌿</div>
+                <div style="font-weight:700;font-size:.95rem">Außenanlage</div>
+                <div style="font-size:.8rem;color:var(--ink-soft)">Hof, Garten, Wege</div>
+              </button>
+              <button class="cat-btn" onclick="selectCat('Haustechnik')" style="background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);padding:1rem;text-align:left;cursor:pointer;transition:border-color .18s">
+                <div style="font-size:1.5rem;margin-bottom:.4rem">⚙️</div>
+                <div style="font-weight:700;font-size:.95rem">Haustechnik</div>
+                <div style="font-size:.8rem;color:var(--ink-soft)">Heizung, Aufzug, Wasser</div>
+              </button>
+              <button class="cat-btn" onclick="selectCat('Sonstiges')" style="background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);padding:1rem;text-align:left;cursor:pointer;transition:border-color .18s">
+                <div style="font-size:1.5rem;margin-bottom:.4rem">📋</div>
+                <div style="font-weight:700;font-size:.95rem">Sonstiges</div>
+                <div style="font-size:.8rem;color:var(--ink-soft)">Anderes Anliegen</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Schritt 2: Details -->
+        <div id="bew-step2" style="display:none">
+          <div class="card">
+            <div class="card-title">Details zur Meldung</div>
+            <div id="repair-hint" class="alert alert-warn" style="display:none">
+              <strong>Reparaturanfrage:</strong> Wir prüfen, ob eine Fachfirma benötigt wird. Bitte beschreiben Sie den Schaden möglichst genau.
+            </div>
+            <form id="bew-form" onsubmit="submitBewMeldung(event)" novalidate>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="b-bereich">Bereich / Einheit <span class="required">*</span></label>
+                  <select id="b-bereich" required>
+                    <option value="">– bitte wählen –</option>
+                    <option>Treppenhaus EG</option>
+                    <option>Treppenhaus OG 1</option>
+                    <option>Treppenhaus OG 2</option>
+                    <option>Eingangsbereich</option>
+                    <option>Tiefgarage</option>
+                    <option>Hof / Außenanlage</option>
+                    <option>Keller</option>
+                    <option>Dachgeschoss</option>
+                    <option>Wohnung</option>
+                    <option>Sonstiger Bereich</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="b-prio">Dringlichkeit <span class="required">*</span></label>
+                  <select id="b-prio" required>
+                    <option value="">– bitte wählen –</option>
+                    <option value="niedrig">Niedrig – kein Eile</option>
+                    <option value="mittel">Mittel – baldige Erledigung</option>
+                    <option value="hoch">⚠️ Hoch – dringend</option>
+                    <option value="notfall">🚨 Notfall – sofortige Gefahr</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="b-desc">Beschreibung <span class="required">*</span></label>
+                <textarea id="b-desc" required placeholder="Was genau ist passiert? Wo genau?"></textarea>
+              </div>
+              <div class="form-group">
+                <label>Foto (optional, max. 5 Bilder)</label>
+                <div class="photo-box" id="bew-photo-box" onclick="document.getElementById('bew-photo-input').click()" ondrop="handleDrop(event,'bew')" ondragover="event.preventDefault()" ondragleave="this.classList.remove('drag')" ondragenter="this.classList.add('drag')">
+                  <div style="font-size:1.6rem;margin-bottom:.3rem">📷</div>
+                  <div style="font-weight:700;color:var(--primary)">Foto auswählen oder hierher ziehen</div>
+                  <div style="font-size:.8rem;color:var(--ink-soft);margin-top:.2rem">JPG, PNG – max. 10 MB pro Bild</div>
+                </div>
+                <input type="file" id="bew-photo-input" accept="image/*" multiple style="display:none" onchange="addPhotos(event,'bew-preview')">
+                <div class="photo-preview" id="bew-preview"></div>
+              </div>
+              <div style="display:flex;gap:.8rem;margin-top:.5rem;flex-wrap:wrap">
+                <button type="button" class="btn ghost" onclick="bewBack()">← Zurück</button>
+                <button type="submit" class="btn">Meldung absenden</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Schritt 3: Bestätigung -->
+        <div id="bew-step3" style="display:none">
+          <div class="card" style="text-align:center;padding:2.5rem 1.5rem">
+            <div style="font-size:3rem;margin-bottom:.8rem">✅</div>
+            <h2 style="font-size:1.4rem;font-weight:700;color:var(--ok);margin-bottom:.5rem">Meldung erfolgreich eingereicht!</h2>
+            <p style="color:var(--ink-soft);margin-bottom:1.5rem">Ihr Anliegen wurde aufgenommen und wird zeitnah bearbeitet.</p>
+            <div class="alert alert-info" style="text-align:left;max-width:24rem;margin:0 auto 1.5rem">
+              <strong>Ihr Statusschlüssel:</strong><br>
+              <code id="status-key" style="font-size:1.1rem;letter-spacing:.1em;font-weight:700;color:var(--primary)">QT-XXXX-XXXX</code>
+              <br><small style="color:var(--ink-soft)">Speichern Sie diesen Schlüssel, um den Status Ihrer Meldung abzurufen.</small>
+            </div>
+            <button class="btn" onclick="resetBewForm()">Neue Meldung</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- OFFENE MÄNGEL + STATUSABFRAGE -->
+      <div style="max-width:46rem;margin-top:2rem">
+        <div class="card" style="margin-bottom:1rem">
+          <div class="card-title">Status eigener Meldung abfragen</div>
+          <div style="display:flex;gap:.6rem">
+            <input type="text" id="status-input" placeholder="Statusschlüssel z.B. QT-1234-ABCD" style="flex:1">
+            <button class="btn" onclick="queryStatus()">Suchen</button>
+          </div>
+          <div id="status-result" style="margin-top:.8rem"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Aktuell offene Mängel im Haus <span style="font-size:.8rem;font-weight:400;color:var(--ink-soft)">(anonyme Übersicht)</span></div>
+          <div class="item-list" id="public-issues">
+            <div class="item">
+              <div>
+                <div style="font-weight:700">Reinigung · Treppenhaus OG 1</div>
+                <div class="item-meta">Gemeldet: 04.12.2026 · <span class="badge badge-open">Offen</span></div>
+              </div>
+            </div>
+            <div class="item">
+              <div>
+                <div style="font-weight:700">Beleuchtung · Eingangsbereich</div>
+                <div class="item-meta">Gemeldet: 02.12.2026 · <span class="badge badge-inprog">In Bearbeitung</span></div>
+              </div>
+            </div>
+            <div class="item">
+              <div>
+                <div style="font-weight:700">Außenanlage · Hof</div>
+                <div class="item-meta">Erledigt: 29.11.2026 · <span class="badge badge-done">Erledigt</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== PANEL B: MITARBEITER ========== -->
+  <section id="panel-mitarbeiter" class="panel" aria-label="Bereich Mitarbeiter">
+
+    <!-- LOGIN -->
+    <div id="ma-login" class="login-wrap">
+      <div class="login-card">
+        <span class="login-role-badge role-mitarbeiter">Mitarbeiter-Login</span>
+        <h2>Willkommen zurück</h2>
+        <p class="sub">Zugang nur für B&amp;B QuartierTeam Mitarbeitende. Konten werden vom Administrator angelegt.</p>
+        <form onsubmit="loginMitarbeiter(event)" novalidate>
+          <div class="form-group">
+            <label for="ma-email">E-Mail-Adresse</label>
+            <input type="email" id="ma-email" required autocomplete="username" placeholder="vorname.name@quartierteam.de">
+          </div>
+          <div class="form-group">
+            <label for="ma-pw">Passwort</label>
+            <input type="password" id="ma-pw" required autocomplete="current-password" placeholder="••••••••">
+          </div>
+          <div id="ma-login-err" class="alert alert-bad" style="display:none"></div>
+          <button type="submit" class="btn" style="width:100%;margin-top:.5rem">Anmelden</button>
+        </form>
+        <p style="font-size:.82rem;color:var(--ink-soft);margin-top:1rem">Passwort vergessen? Wenden Sie sich an Ihren Administrator.</p>
+        <div class="alert alert-info" style="margin-top:1rem;font-size:.82rem">
+          <strong>Demo-Zugänge:</strong><br>
+          <code>mitarbeiter@demo.de</code> / <code>Start123</code><br>
+          <code>neu@demo.de</code> / <code>TempPass1</code> (PW-Wechsel)
+        </div>
+      </div>
+    </div>
+
+    <!-- PASSWORT ÄNDERN (Erstzwang) -->
+    <div id="ma-pw-change" class="login-wrap" style="display:none">
+      <div class="login-card">
+        <div class="pw-change-banner">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a5b00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <div><strong>Passwort-Änderung erforderlich</strong><br><small>Sie wurden mit einem temporären Passwort eingeloggt. Bitte setzen Sie jetzt ein persönliches Passwort, bevor Sie fortfahren können.</small></div>
+        </div>
+        <h2>Neues Passwort wählen</h2>
+        <form onsubmit="changePwMitarbeiter(event)" novalidate>
+          <div class="form-group">
+            <label for="ma-pw-new">Neues Passwort</label>
+            <input type="password" id="ma-pw-new" required minlength="8" placeholder="Mindestens 8 Zeichen">
+            <span class="form-hint">Mindestens 8 Zeichen, Groß-/Kleinbuchstaben und eine Zahl</span>
+          </div>
+          <div class="form-group">
+            <label for="ma-pw-confirm">Passwort bestätigen</label>
+            <input type="password" id="ma-pw-confirm" required placeholder="Passwort wiederholen">
+          </div>
+          <div id="ma-pw-err" class="alert alert-bad" style="display:none"></div>
+          <button type="submit" class="btn" style="width:100%;margin-top:.5rem">Passwort speichern &amp; weiter</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- DASHBOARD (nach Login) -->
+    <div id="ma-dashboard" style="display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;margin-bottom:1.5rem">
+        <div>
+          <h2 style="font-size:1.3rem;font-weight:700;color:var(--primary)" id="ma-greeting">Mein Bereich</h2>
+          <p style="font-size:.88rem;color:var(--ink-soft)" id="ma-subline">Objekt: Musterstraße 12</p>
+        </div>
+        <button class="btn ghost sm" onclick="logoutMitarbeiter()">Abmelden</button>
+      </div>
+
+      <!-- Stat-Tiles -->
+      <div class="dash-grid">
+        <div class="stat-card">
+          <div class="num" id="ma-open-count">3</div>
+          <div class="lbl">Offene Aufgaben</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" id="ma-done-today">2</div>
+          <div class="lbl">Heute erledigt</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" id="ma-zeit-konto" style="color:var(--ok)">+1:20</div>
+          <div class="lbl">Zeitkonto (Std)</div>
+        </div>
+      </div>
+
+      <!-- Aufgabenliste -->
+      <div class="card" style="margin-bottom:1.5rem">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem;flex-wrap:wrap;gap:.5rem">
+          <div class="card-title" style="margin:0">Meine Aufgaben</div>
+          <select style="font-size:.85rem;padding:.35rem .6rem;border:1px solid var(--line);border-radius:4px" onchange="filterTasks(this.value)">
+            <option value="alle">Alle Aufgaben</option>
+            <option value="offen" selected>Nur Offene</option>
+            <option value="heute">Heute fällig</option>
+          </select>
+        </div>
+        <div class="item-list" id="ma-task-list">
+          <!-- Tasks werden per JS gerendert -->
+        </div>
+      </div>
+
+      <!-- Leistung erfassen Modal-Ersatz (inline) -->
+      <div id="ma-leistung-form" class="card" style="display:none;margin-bottom:1.5rem">
+        <div class="card-title">Aufgabe abschließen – Leistungsnachweis</div>
+        <p id="ma-task-name" style="font-weight:700;margin-bottom:1rem;color:var(--primary)"></p>
+        <div class="form-group">
+          <label>Ausgeführte Leistung (Katalog)</label>
+          <select id="ma-katalog">
+            <option>Treppenhaus reinigen (Vorgabe: 30 min)</option>
+            <option>Eingangsbereich reinigen (Vorgabe: 15 min)</option>
+            <option>Mülltonnenbereiche säubern (Vorgabe: 20 min)</option>
+            <option>Außenanlage kontrolle (Vorgabe: 25 min)</option>
+            <option>Notfall-/Schadensbehebung (individuelle Zeit)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ma-zeit-min">Erfasste Zeit (Minuten)</label>
+            <input type="number" id="ma-zeit-min" min="1" max="480" value="30">
+          </div>
+          <div class="form-group" style="justify-content:flex-end">
+            <label>&nbsp;</label>
+            <div style="display:flex;gap:.5rem;align-items:center">
+              <div class="timer-display" id="ma-timer">00:00</div>
+              <button type="button" class="btn sm ok" id="timer-start-btn" onclick="startTimer()">▶ Start</button>
+              <button type="button" class="btn sm danger" id="timer-stop-btn" onclick="stopTimer()" disabled>■ Stop</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Pflichtfoto – Leistungsnachweis <span class="required">*</span></label>
+          <div class="photo-box" id="ma-photo-box" onclick="document.getElementById('ma-photo-input').click()" ondrop="handleDrop(event,'ma')" ondragover="event.preventDefault()" ondragleave="this.classList.remove('drag')" ondragenter="this.classList.add('drag')">
+            <div style="font-size:1.6rem;margin-bottom:.3rem">📷</div>
+            <div style="font-weight:700;color:var(--primary)">Foto aufnehmen oder auswählen</div>
+            <div style="font-size:.8rem;color:var(--ink-soft);margin-top:.2rem">Mindestens 1 Foto erforderlich – ohne Foto kein Abschluss</div>
+          </div>
+          <input type="file" id="ma-photo-input" accept="image/*" capture="environment" multiple style="display:none" onchange="addPhotos(event,'ma-preview')">
+          <div class="photo-preview" id="ma-preview"></div>
+        </div>
+        <div class="form-group">
+          <label for="ma-kommentar">Kommentar (optional)</label>
+          <textarea id="ma-kommentar" placeholder="Besonderheiten, Hinweise..."></textarea>
+        </div>
+        <div id="ma-leistung-err" class="alert alert-bad" style="display:none"></div>
+        <div style="display:flex;gap:.8rem;flex-wrap:wrap;margin-top:.5rem">
+          <button type="button" class="btn ghost" onclick="closeMaLeistung()">Abbrechen</button>
+          <button type="button" class="btn ok" onclick="submitMaLeistung()">✓ Als erledigt bestätigen</button>
+        </div>
+      </div>
+
+      <!-- Nicht-möglich-Modal (inline) -->
+      <div id="ma-nm-form" class="card" style="display:none;margin-bottom:1.5rem">
+        <div class="card-title">Aufgabe: Nicht möglich</div>
+        <p style="color:var(--ink-soft);margin-bottom:1rem">Bitte geben Sie einen Grund an – mindestens 3 Zeichen (Pflicht).</p>
+        <div class="form-group">
+          <label for="ma-nm-grund">Begründung <span class="required">*</span></label>
+          <textarea id="ma-nm-grund" required minlength="3" placeholder="Warum war die Aufgabe nicht möglich?"></textarea>
+        </div>
+        <div id="ma-nm-err" class="alert alert-bad" style="display:none"></div>
+        <div style="display:flex;gap:.8rem;flex-wrap:wrap">
+          <button class="btn ghost" onclick="closeMaNm()">Abbrechen</button>
+          <button class="btn danger" onclick="submitMaNm()">Nicht möglich bestätigen</button>
+        </div>
+      </div>
+
+      <!-- Arbeitszeitkonto -->
+      <div class="card">
+        <div class="card-title">Mein Arbeitszeitkonto</div>
+        <div id="ma-zeitkonto-detail">
+          <!-- wird per JS befüllt -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== PANEL C: VERWALTUNG ========== -->
+  <section id="panel-verwaltung" class="panel" aria-label="Bereich Verwaltung">
+
+    <!-- LOGIN -->
+    <div id="vw-login" class="login-wrap">
+      <div class="login-card">
+        <span class="login-role-badge role-verwaltung">Verwaltungs-Login</span>
+        <h2>Verwaltungszugang</h2>
+        <p class="sub">Zugang für Eigentümer, Verwalter und Administratoren. Konten werden nur vom Administrator angelegt.</p>
+        <form onsubmit="loginVerwaltung(event)" novalidate>
+          <div class="form-group">
+            <label for="vw-email">E-Mail-Adresse</label>
+            <input type="email" id="vw-email" required autocomplete="username" placeholder="admin@quartierteam.de">
+          </div>
+          <div class="form-group">
+            <label for="vw-pw">Passwort</label>
+            <input type="password" id="vw-pw" required autocomplete="current-password" placeholder="••••••••">
+          </div>
+          <div id="vw-login-err" class="alert alert-bad" style="display:none"></div>
+          <button type="submit" class="btn" style="width:100%;margin-top:.5rem">Anmelden</button>
+        </form>
+        <div class="alert alert-info" style="margin-top:1rem;font-size:.82rem">
+          <strong>Demo-Zugänge:</strong><br>
+          <code>verwaltung@demo.de</code> / <code>Admin123</code><br>
+          <code>neu-admin@demo.de</code> / <code>TempAdmin1</code> (PW-Wechsel)
+        </div>
+      </div>
+    </div>
+
+    <!-- PASSWORT ÄNDERN (Erstzwang) -->
+    <div id="vw-pw-change" class="login-wrap" style="display:none">
+      <div class="login-card">
+        <div class="pw-change-banner">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a5b00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <div><strong>Passwort-Änderung erforderlich</strong><br><small>Erstes Login mit temporärem Passwort. Bitte jetzt persönliches Passwort setzen.</small></div>
+        </div>
+        <h2>Neues Passwort wählen</h2>
+        <form onsubmit="changePwVerwaltung(event)" novalidate>
+          <div class="form-group">
+            <label for="vw-pw-new">Neues Passwort</label>
+            <input type="password" id="vw-pw-new" required minlength="8" placeholder="Mindestens 8 Zeichen">
+          </div>
+          <div class="form-group">
+            <label for="vw-pw-confirm">Passwort bestätigen</label>
+            <input type="password" id="vw-pw-confirm" required placeholder="Passwort wiederholen">
+          </div>
+          <div id="vw-pw-err" class="alert alert-bad" style="display:none"></div>
+          <button type="submit" class="btn" style="width:100%;margin-top:.5rem">Passwort speichern &amp; weiter</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- VERWALTUNGS-DASHBOARD -->
+    <div id="vw-dashboard" style="display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;margin-bottom:1.5rem">
+        <div>
+          <h2 style="font-size:1.3rem;font-weight:700;color:var(--primary)">Verwaltungs-Übersicht</h2>
+          <p style="font-size:.88rem;color:var(--ink-soft)">Alle Objekte · <span id="vw-role-label">Verwalterin</span></p>
+        </div>
+        <button class="btn ghost sm" onclick="logoutVerwaltung()">Abmelden</button>
+      </div>
+
+      <!-- Stat-Tiles -->
+      <div class="dash-grid">
+        <div class="stat-card">
+          <div class="num" style="color:var(--bad)">5</div>
+          <div class="lbl">Offene Meldungen</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" style="color:var(--warn)">3</div>
+          <div class="lbl">Nicht zugewiesen</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" style="color:var(--ok)">12</div>
+          <div class="lbl">Diese Woche erledigt</div>
+        </div>
+        <div class="stat-card">
+          <div class="num">2</div>
+          <div class="lbl">Mitarbeiter aktiv</div>
+        </div>
+      </div>
+
+      <!-- Tabs innerhalb Verwaltung -->
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.2rem">
+        <button class="btn sm active" id="vt-btn-meldungen" onclick="vwTab('meldungen',this)" style="background:var(--primary)">Alle Meldungen</button>
+        <button class="btn sm ghost" id="vt-btn-mitarbeiter" onclick="vwTab('mitarbeiter',this)">Mitarbeiter &amp; Zeiten</button>
+        <button class="btn sm ghost" id="vt-btn-users" onclick="vwTab('users',this)">Nutzerverwaltung</button>
+      </div>
+
+      <!-- Meldungen-Tab -->
+      <div id="vt-meldungen">
+        <div class="card">
+          <div class="card-title">Alle Bewohner-Meldungen</div>
+          <div style="margin-bottom:.8rem;display:flex;gap:.5rem;flex-wrap:wrap">
+            <select style="font-size:.85rem;padding:.35rem .6rem;border:1px solid var(--line);border-radius:4px" id="vw-filter-status" onchange="renderVwTickets()">
+              <option value="">Alle Status</option>
+              <option value="offen">Offen</option>
+              <option value="inbearbeitung">In Bearbeitung</option>
+              <option value="erledigt">Erledigt</option>
+            </select>
+            <select style="font-size:.85rem;padding:.35rem .6rem;border:1px solid var(--line);border-radius:4px" id="vw-filter-prio" onchange="renderVwTickets()">
+              <option value="">Alle Prioritäten</option>
+              <option value="notfall">Notfall</option>
+              <option value="hoch">Hoch</option>
+              <option value="mittel">Mittel</option>
+              <option value="niedrig">Niedrig</option>
+            </select>
+          </div>
+          <div class="item-list" id="vw-ticket-list"></div>
+        </div>
+      </div>
+
+      <!-- Mitarbeiter-Tab -->
+      <div id="vt-mitarbeiter" style="display:none">
+        <div class="card">
+          <div class="card-title">Mitarbeiter &amp; Arbeitszeitkonten</div>
+          <div class="item-list" id="vw-ma-list">
+            <!-- wird per JS befüllt -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Nutzerverwaltung -->
+      <div id="vt-users" style="display:none">
+        <div class="card" style="margin-bottom:1rem">
+          <div class="card-title">Neuen Mitarbeiter / Nutzer einladen</div>
+          <p style="font-size:.88rem;color:var(--ink-soft);margin-bottom:1rem">Ein temporäres Passwort wird an die angegebene E-Mail versandt. Beim ersten Login muss ein persönliches Passwort gesetzt werden.</p>
+          <form onsubmit="inviteUser(event)" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="inv-name">Vollständiger Name <span class="required">*</span></label>
+                <input type="text" id="inv-name" required placeholder="Max Mustermann">
+              </div>
+              <div class="form-group">
+                <label for="inv-email">E-Mail-Adresse <span class="required">*</span></label>
+                <input type="email" id="inv-email" required placeholder="max@beispiel.de">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="inv-rolle">Rolle <span class="required">*</span></label>
+                <select id="inv-rolle" required>
+                  <option value="">– wählen –</option>
+                  <option value="staff">Mitarbeiter (Quartiermeister)</option>
+                  <option value="verwalter">Verwalter</option>
+                  <option value="eigentuemer">Eigentümer</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="inv-objekt">Objekt(e) zuweisen</label>
+                <select id="inv-objekt">
+                  <option>Musterstraße 12, München</option>
+                  <option>Beispielweg 5, München</option>
+                  <option>Alle Objekte (Admin)</option>
+                </select>
+              </div>
+            </div>
+            <div id="inv-err" class="alert alert-bad" style="display:none"></div>
+            <div id="inv-ok" class="alert alert-ok" style="display:none"></div>
+            <button type="submit" class="btn" style="margin-top:.3rem">Einladung senden</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Aktive Nutzer</div>
+          <div class="item-list" id="vw-user-list">
+            <div class="item">
+              <div>
+                <div style="font-weight:700">Lukas Mayer <span class="badge role-mitarbeiter" style="display:inline-flex">Mitarbeiter</span></div>
+                <div class="item-meta">lukas.mayer@quartierteam.de · Musterstraße 12 · Zuletzt aktiv: heute</div>
+              </div>
+              <div class="item-actions">
+                <button class="btn ghost sm">Bearbeiten</button>
+                <button class="btn sm danger" onclick="deactivateUser(this,'Lukas Mayer')">Deaktivieren</button>
+              </div>
+            </div>
+            <div class="item">
+              <div>
+                <div style="font-weight:700">Anna Schmidt <span class="badge role-verwaltung" style="display:inline-flex">Verwalter</span></div>
+                <div class="item-meta">anna.schmidt@beispiel.de · Alle Objekte · Zuletzt aktiv: gestern</div>
+              </div>
+              <div class="item-actions">
+                <button class="btn ghost sm">Bearbeiten</button>
+                <button class="btn sm danger" onclick="deactivateUser(this,'Anna Schmidt')">Deaktivieren</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Zuweisung Modal (Overlay) -->
+<div id="assign-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:1rem" class="modal-hidden">
+  <div style="background:#fff;border-radius:var(--radius);padding:1.8rem;max-width:28rem;width:100%;box-shadow:0 8px 32px rgba(0,0,0,.18)">
+    <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:.3rem;color:var(--primary)">Aufgabe zuweisen</h3>
+    <p id="assign-task-name" style="font-size:.9rem;color:var(--ink-soft);margin-bottom:1rem"></p>
+    <div class="form-group">
+      <label for="assign-ma">Mitarbeiter wählen</label>
+      <select id="assign-ma">
+        <option value="">– wählen –</option>
+        <option value="lukas">Lukas Mayer</option>
+        <option value="petra">Petra Huber</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:.6rem;margin-top:.5rem">
+      <button class="btn ghost" onclick="closeAssignModal()">Abbrechen</button>
+      <button class="btn" onclick="confirmAssign()">Zuweisen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================================================================
+// DEMO-DATEN
+// =====================================================================
+const DEMO_USERS = [
+  { email:'mitarbeiter@demo.de', pw:'Start123', role:'staff', name:'Lukas Mayer', mustChangePw:false },
+  { email:'neu@demo.de',         pw:'TempPass1', role:'staff', name:'Tom Neumann', mustChangePw:true },
+  { email:'verwaltung@demo.de',  pw:'Admin123', role:'admin', name:'Anna Schmidt', mustChangePw:false },
+  { email:'neu-admin@demo.de',   pw:'TempAdmin1', role:'admin', name:'Peter Meier', mustChangePw:true },
+];
+
+const DEMO_BEWOHNER = [
+  { id:'MST12-WG04', pin:'1234', name:'Wohnung 04', objekt:'Musterstraße 12' },
+  { id:'MST12-WG07', pin:'5678', name:'Wohnung 07', objekt:'Musterstraße 12' },
+];
+
+const DEMO_TASKS = [
+  { id:1, title:'Hauseingang säubern', type:'routine', prio:'mittel', status:'offen', due:'Heute', objekt:'Musterstraße 12' },
+  { id:2, title:'Treppenhaus OG 1 reinigen', type:'routine', prio:'mittel', status:'offen', due:'Heute', objekt:'Musterstraße 12' },
+  { id:3, title:'Beleuchtung Eingang prüfen', type:'ticket', prio:'hoch', status:'offen', due:'Dringend', objekt:'Musterstraße 12', ticket:'Bewohnermeldung vom 02.12.' },
+  { id:4, title:'Hof kehren', type:'routine', prio:'niedrig', status:'offen', due:'Diese Woche', objekt:'Musterstraße 12' },
+  { id:5, title:'Mülltonne Bereich bereinigen', type:'routine', prio:'niedrig', status:'erledigt', due:'02.12.2026', objekt:'Musterstraße 12' },
+];
+
+const DEMO_TICKETS = [
+  { id:'QT-1001', cat:'Reinigung', bereich:'Treppenhaus OG 1', prio:'mittel', status:'offen', date:'04.12.2026', assignee:null, desc:'Schmutz auf den Stufen.' },
+  { id:'QT-1002', cat:'Beleuchtung', bereich:'Eingangsbereich', prio:'hoch', status:'inbearbeitung', date:'02.12.2026', assignee:'Lukas Mayer', desc:'Licht funktioniert nicht.' },
+  { id:'QT-1003', cat:'Reparaturanfrage', bereich:'Keller', prio:'hoch', status:'offen', date:'01.12.2026', assignee:null, desc:'Türschloss klemmt.' },
+  { id:'QT-1004', cat:'Außenanlage', bereich:'Hof', prio:'niedrig', status:'erledigt', date:'29.11.2026', assignee:'Lukas Mayer', desc:'Laub liegt herum.', proof:true },
+  { id:'QT-1005', cat:'Haustechnik', bereich:'Keller', prio:'notfall', status:'offen', date:'05.12.2026', assignee:null, desc:'Wasserrohr tropft.' },
+];
+
+const DEMO_MA_TIMES = [
+  { name:'Lukas Mayer', soll:160, ist:161.3, konto:'+1:20', ampel:'ok' },
+  { name:'Petra Huber', soll:80, ist:76.5, konto:'-3:30', ampel:'warn' },
+];
+
+// =====================================================================
+// SESSION STATE
+// =====================================================================
+let bewSession = null;
+let maSession = null;
+let vwSession = null;
+let activeTaskId = null;
+let timerInterval = null;
+let timerSecs = 0;
+let assignTargetId = null;
+let selectedCategory = '';
+
+// =====================================================================
+// NAVIGATION / PANELS
+// =====================================================================
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+}
+
+function goToRole(role) {
+  showPanel(role);
+  const labels = { bewohner:'Bewohner – Schaden melden', mitarbeiter:'Mitarbeiter-Login', verwaltung:'Verwaltungs-Login' };
+  document.getElementById('breadcrumb-role').textContent = labels[role] || role;
+  document.getElementById('breadcrumb-bar').style.display = '';
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  showPanel('landing');
+  document.getElementById('breadcrumb-bar').style.display = 'none';
+}
+
+// =====================================================================
+// BEWOHNER LOGIN
+// =====================================================================
+function loginBewohner(e) {
+  e.preventDefault();
+  const id = document.getElementById('bew-wohnungs-id').value.trim().toUpperCase();
+  const pin = document.getElementById('bew-pin').value.trim();
+  const err = document.getElementById('bew-login-err');
+  const user = DEMO_BEWOHNER.find(u => u.id === id && u.pin === pin);
+  if (!user) {
+    err.textContent = 'Wohnungs-ID oder PIN ungültig.';
+    err.style.display = '';
+    return;
+  }
+  err.style.display = 'none';
+  bewSession = user;
+  document.getElementById('bew-login').style.display = 'none';
+  document.getElementById('bewohner-bereich').style.display = '';
+  document.getElementById('bew-greeting').textContent = 'Hallo, ' + user.name;
+  document.getElementById('bew-subline').textContent = user.objekt + ' · ' + user.name;
+  document.getElementById('breadcrumb-role').textContent = 'Bewohner – ' + user.name;
+}
+
+function logoutBewohner() {
+  bewSession = null;
+  document.getElementById('bewohner-bereich').style.display = 'none';
+  document.getElementById('bew-login').style.display = '';
+  document.getElementById('bew-wohnungs-id').value = '';
+  document.getElementById('bew-pin').value = '';
+  resetBewForm();
+}
+
+// =====================================================================
+// BEWOHNER
+// =====================================================================
+function selectCat(cat) {
+  selectedCategory = cat;
+  document.querySelectorAll('.cat-btn').forEach(b => b.style.borderColor = 'var(--line)');
+  event.currentTarget.style.borderColor = 'var(--primary)';
+  document.getElementById('repair-hint').style.display = cat === 'Reparaturanfrage' ? '' : 'none';
+  document.getElementById('bew-step1').style.display = 'none';
+  document.getElementById('bew-step2').style.display = '';
+  document.getElementById('s1').className = 'step done';
+  document.getElementById('s2').className = 'step active';
+}
+
+function bewBack() {
+  document.getElementById('bew-step2').style.display = 'none';
+  document.getElementById('bew-step1').style.display = '';
+  document.getElementById('s1').className = 'step active';
+  document.getElementById('s2').className = 'step';
+}
+
+function submitBewMeldung(e) {
+  e.preventDefault();
+  const bereich = document.getElementById('b-bereich').value;
+  const prio = document.getElementById('b-prio').value;
+  const desc = document.getElementById('b-desc').value.trim();
+  if (!bereich || !prio || !desc) { alert('Bitte alle Pflichtfelder ausfüllen.'); return; }
+  const key = 'QT-' + Math.floor(1000+Math.random()*9000) + '-' + Math.random().toString(36).substring(2,6).toUpperCase();
+  document.getElementById('status-key').textContent = key;
+  document.getElementById('bew-step2').style.display = 'none';
+  document.getElementById('bew-step3').style.display = '';
+  document.getElementById('s2').className = 'step done';
+  document.getElementById('s3').className = 'step done';
+}
+
+function resetBewForm() {
+  document.getElementById('bew-step3').style.display = 'none';
+  document.getElementById('bew-step1').style.display = '';
+  document.getElementById('s1').className = 'step active';
+  document.getElementById('s2').className = 'step';
+  document.getElementById('s3').className = 'step';
+  if (document.getElementById('bew-form')) document.getElementById('bew-form').reset();
+  document.getElementById('bew-preview').innerHTML = '';
+  selectedCategory = '';
+  document.querySelectorAll('.cat-btn').forEach(b => b.style.borderColor = 'var(--line)');
+}
+
+function queryStatus() {
+  const key = document.getElementById('status-input').value.trim();
+  const el = document.getElementById('status-result');
+  if (!key) { el.innerHTML = ''; return; }
+  if (key.startsWith('QT-')) {
+    el.innerHTML = '<div class="alert alert-ok"><strong>'+key+'</strong> – Status: <span class="badge badge-inprog">In Bearbeitung</span> · Zugewiesen: Lukas Mayer · Zuletzt aktualisiert: heute</div>';
+  } else {
+    el.innerHTML = '<div class="alert alert-bad">Kein Eintrag zu diesem Schlüssel gefunden.</div>';
+  }
+}
+
+// =====================================================================
+// FOTOS
+// =====================================================================
+function addPhotos(e, previewId) {
+  const preview = document.getElementById(previewId);
+  Array.from(e.target.files).forEach(f => {
+    if (!f.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const wrap = document.createElement('div');
+      const img = document.createElement('img');
+      img.src = ev.target.result;
+      img.className = 'photo-thumb';
+      img.alt = f.name;
+      const rm = document.createElement('button');
+      rm.className = 'photo-remove';
+      rm.textContent = '×';
+      rm.title = 'Entfernen';
+      rm.onclick = () => wrap.remove();
+      wrap.appendChild(img); wrap.appendChild(rm);
+      preview.appendChild(wrap);
+    };
+    reader.readAsDataURL(f);
+  });
+}
+
+function handleDrop(e, prefix) {
+  e.preventDefault();
+  document.getElementById(prefix+'-photo-box').classList.remove('drag');
+  const fake = { target:{ files: e.dataTransfer.files } };
+  addPhotos(fake, prefix+'-preview');
+}
+
+// =====================================================================
+// MITARBEITER LOGIN
+// =====================================================================
+function loginMitarbeiter(e) {
+  e.preventDefault();
+  const email = document.getElementById('ma-email').value.trim().toLowerCase();
+  const pw = document.getElementById('ma-pw').value;
+  const err = document.getElementById('ma-login-err');
+  const user = DEMO_USERS.find(u => u.email === email && u.pw === pw && u.role === 'staff');
+  if (!user) {
+    err.textContent = 'E-Mail oder Passwort ungültig.';
+    err.style.display = '';
+    return;
+  }
+  err.style.display = 'none';
+  maSession = user;
+  if (user.mustChangePw) {
+    document.getElementById('ma-login').style.display = 'none';
+    document.getElementById('ma-pw-change').style.display = '';
+  } else {
+    showMaDashboard();
+  }
+}
+
+function changePwMitarbeiter(e) {
+  e.preventDefault();
+  const npw = document.getElementById('ma-pw-new').value;
+  const cpw = document.getElementById('ma-pw-confirm').value;
+  const err = document.getElementById('ma-pw-err');
+  if (npw.length < 8) { err.textContent='Passwort muss mindestens 8 Zeichen haben.'; err.style.display=''; return; }
+  if (!/[A-Z]/.test(npw)||!/[a-z]/.test(npw)||!/[0-9]/.test(npw)) { err.textContent='Groß-, Kleinbuchstaben und Zahl erforderlich.'; err.style.display=''; return; }
+  if (npw !== cpw) { err.textContent='Passwörter stimmen nicht überein.'; err.style.display=''; return; }
+  err.style.display = 'none';
+  maSession.mustChangePw = false;
+  document.getElementById('ma-pw-change').style.display = 'none';
+  showMaDashboard();
+}
+
+function showMaDashboard() {
+  document.getElementById('ma-login').style.display = 'none';
+  document.getElementById('ma-pw-change').style.display = 'none';
+  document.getElementById('ma-dashboard').style.display = '';
+  document.getElementById('ma-greeting').textContent = 'Hallo, ' + maSession.name;
+  document.getElementById('breadcrumb-role').textContent = 'Mitarbeiter – ' + maSession.name;
+  renderMaTasks();
+  renderMaZeitkonto();
+}
+
+function logoutMitarbeiter() {
+  maSession = null;
+  document.getElementById('ma-dashboard').style.display = 'none';
+  document.getElementById('ma-leistung-form').style.display = 'none';
+  document.getElementById('ma-nm-form').style.display = 'none';
+  document.getElementById('ma-login').style.display = '';
+  document.getElementById('ma-email').value = '';
+  document.getElementById('ma-pw').value = '';
+  stopTimer();
+  document.getElementById('breadcrumb-role').textContent = 'Mitarbeiter-Login';
+}
+
+// =====================================================================
+// MITARBEITER TASKS
+// =====================================================================
+function renderMaTasks(filter) {
+  filter = filter || 'offen';
+  const list = document.getElementById('ma-task-list');
+  const tasks = DEMO_TASKS.filter(t => filter === 'alle' || t.status === filter || (filter === 'heute' && t.due === 'Heute'));
+  if (!tasks.length) { list.innerHTML = '<p style="color:var(--ink-soft);font-size:.9rem">Keine Aufgaben gefunden.</p>'; return; }
+  list.innerHTML = tasks.map(t => `
+    <div class="item ${t.prio==='hoch'||t.prio==='notfall'?'item-urgent':''}">
+      <div>
+        <div style="font-weight:700">${t.title}</div>
+        <div class="item-meta">
+          <span class="badge ${t.status==='offen'?'badge-open':t.status==='erledigt'?'badge-done':'badge-inprog'}">${t.status}</span>
+          &nbsp;${t.type==='ticket'?'📋 Bewohnermeldung':'🔁 Routineaufgabe'}
+          &nbsp;·&nbsp;Fällig: ${t.due}
+          ${t.ticket?'<br><small style="color:var(--ink-soft)">'+t.ticket+'</small>':''}
+        </div>
+      </div>
+      <div class="item-actions">
+        ${t.status==='offen'?`
+          <button class="btn sm ok" onclick="openLeistung(${t.id},'${t.title.replace(/'/g,'\\'')}')">✓ Erledigt</button>
+          <button class="btn sm danger" onclick="openNm(${t.id},'${t.title.replace(/'/g,'\\'')}')">✗ Nicht möglich</button>
+        `:'<span style="color:var(--ok);font-weight:700;font-size:.85rem">Abgeschlossen</span>'}
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterTasks(val) { renderMaTasks(val); }
+
+function openLeistung(id, name) {
+  activeTaskId = id;
+  document.getElementById('ma-task-name').textContent = name;
+  document.getElementById('ma-preview').innerHTML = '';
+  document.getElementById('ma-kommentar').value = '';
+  document.getElementById('ma-leistung-err').style.display = 'none';
+  document.getElementById('ma-leistung-form').style.display = '';
+  document.getElementById('ma-leistung-form').scrollIntoView({behavior:'smooth'});
+}
+
+function closeMaLeistung() {
+  document.getElementById('ma-leistung-form').style.display = 'none';
+  stopTimer();
+  timerSecs = 0;
+  document.getElementById('ma-timer').textContent = '00:00';
+  activeTaskId = null;
+}
+
+function submitMaLeistung() {
+  const photos = document.getElementById('ma-preview').querySelectorAll('.photo-thumb');
+  const err = document.getElementById('ma-leistung-err');
+  if (photos.length === 0) {
+    err.textContent = 'Pflichtfoto fehlt – bitte mindestens ein Foto hochladen.';
+    err.style.display = '';
+    return;
+  }
+  err.style.display = 'none';
+  stopTimer();
+  const mins = timerSecs > 0 ? Math.ceil(timerSecs/60) : parseInt(document.getElementById('ma-zeit-min').value)||30;
+  const task = DEMO_TASKS.find(t => t.id === activeTaskId);
+  if (task) task.status = 'erledigt';
+  document.getElementById('ma-done-today').textContent = parseInt(document.getElementById('ma-done-today').textContent)+1;
+  document.getElementById('ma-open-count').textContent = Math.max(0,parseInt(document.getElementById('ma-open-count').textContent)-1);
+  closeMaLeistung();
+  renderMaTasks();
+  const banner = document.createElement('div');
+  banner.className = 'alert alert-ok';
+  banner.textContent = '✓ Aufgabe als erledigt gespeichert. Zeit: '+mins+' min.';
+  document.getElementById('ma-task-list').prepend(banner);
+  setTimeout(()=>banner.remove(),4000);
+}
+
+function openNm(id, name) {
+  activeTaskId = id;
+  document.getElementById('ma-nm-grund').value = '';
+  document.getElementById('ma-nm-err').style.display = 'none';
+  document.getElementById('ma-nm-form').style.display = '';
+  document.getElementById('ma-nm-form').scrollIntoView({behavior:'smooth'});
+}
+function closeMaNm() { document.getElementById('ma-nm-form').style.display='none'; activeTaskId=null; }
+function submitMaNm() {
+  const grund = document.getElementById('ma-nm-grund').value.trim();
+  const err = document.getElementById('ma-nm-err');
+  if (grund.length < 3) { err.textContent='Begründung zu kurz (mindestens 3 Zeichen).'; err.style.display=''; return; }
+  err.style.display='none';
+  const task = DEMO_TASKS.find(t=>t.id===activeTaskId);
+  if (task) task.status='nicht_moeglich';
+  closeMaNm();
+  renderMaTasks();
+}
+
+// =====================================================================
+// TIMER
+// =====================================================================
+function startTimer() {
+  if (timerInterval) return;
+  document.getElementById('timer-start-btn').disabled = true;
+  document.getElementById('timer-stop-btn').disabled = false;
+  timerInterval = setInterval(() => {
+    timerSecs++;
+    const m = String(Math.floor(timerSecs/60)).padStart(2,'0');
+    const s = String(timerSecs%60).padStart(2,'0');
+    document.getElementById('ma-timer').textContent = m+':'+s;
+    document.getElementById('ma-zeit-min').value = Math.ceil(timerSecs/60);
+  }, 1000);
+}
+function stopTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval=null; }
+  document.getElementById('timer-start-btn').disabled = false;
+  document.getElementById('timer-stop-btn').disabled = true;
+}
+
+// =====================================================================
+// ARBEITSZEITKONTO
+// =====================================================================
+function renderMaZeitkonto() {
+  const ma = DEMO_MA_TIMES[0];
+  const pct = Math.min(100, (ma.ist/ma.soll)*100);
+  const barClass = ma.ampel==='ok'?'ok':ma.ampel==='warn'?'warn':'bad';
+  document.getElementById('ma-zeitkonto-detail').innerHTML = `
+    <div style="display:flex;justify-content:space-between;font-size:.9rem;margin-bottom:.3rem">
+      <span>Ist: <strong>${ma.ist.toFixed(1)} h</strong></span>
+      <span>Soll: <strong>${ma.soll} h</strong></span>
+      <span>Konto: <strong style="color:var(--ok)">${ma.konto} h</strong></span>
+    </div>
+    <div class="time-bar-wrap">
+      <div class="time-bar ${barClass}" style="width:${pct.toFixed(1)}%"></div>
+    </div>
+    <p style="font-size:.82rem;color:var(--ink-soft);margin-top:.4rem">
+      Monat: Dezember 2026 · Kappungsgrenze: ±10 h · Ausgleichsfrist: Dez 2027
+    </p>
+    <div style="margin-top:1rem">
+      <strong style="font-size:.88rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em">Letzte Buchungen</strong>
+      <div class="item-list" style="margin-top:.5rem">
+        <div class="item"><div><div style="font-weight:700">Treppenhaus reinigen</div><div class="item-meta">04.12.2026 · 32 min · Leistungsnachweis ✓</div></div></div>
+        <div class="item"><div><div style="font-weight:700">Beleuchtung prüfen</div><div class="item-meta">02.12.2026 · 25 min · Leistungsnachweis ✓</div></div></div>
+        <div class="item"><div><div style="font-weight:700">Routinekontrolle Hof</div><div class="item-meta">01.12.2026 · 18 min · Leistungsnachweis ✓</div></div></div>
+      </div>
+    </div>
+  `;
+}
+
+// =====================================================================
+// VERWALTUNG LOGIN
+// =====================================================================
+function loginVerwaltung(e) {
+  e.preventDefault();
+  const email = document.getElementById('vw-email').value.trim().toLowerCase();
+  const pw = document.getElementById('vw-pw').value;
+  const err = document.getElementById('vw-login-err');
+  const user = DEMO_USERS.find(u => u.email === email && u.pw === pw && u.role === 'admin');
+  if (!user) { err.textContent='E-Mail oder Passwort ungültig.'; err.style.display=''; return; }
+  err.style.display='none';
+  vwSession = user;
+  if (user.mustChangePw) {
+    document.getElementById('vw-login').style.display='none';
+    document.getElementById('vw-pw-change').style.display='';
+  } else {
+    showVwDashboard();
+  }
+}
+
+function changePwVerwaltung(e) {
+  e.preventDefault();
+  const npw = document.getElementById('vw-pw-new').value;
+  const cpw = document.getElementById('vw-pw-confirm').value;
+  const err = document.getElementById('vw-pw-err');
+  if (npw.length<8) { err.textContent='Mindestens 8 Zeichen.'; err.style.display=''; return; }
+  if (!/[A-Z]/.test(npw)||!/[a-z]/.test(npw)||!/[0-9]/.test(npw)) { err.textContent='Groß-, Kleinbuchstaben und Zahl erforderlich.'; err.style.display=''; return; }
+  if (npw!==cpw) { err.textContent='Passwörter stimmen nicht überein.'; err.style.display=''; return; }
+  err.style.display='none';
+  vwSession.mustChangePw=false;
+  document.getElementById('vw-pw-change').style.display='none';
+  showVwDashboard();
+}
+
+function showVwDashboard() {
+  document.getElementById('vw-login').style.display='none';
+  document.getElementById('vw-pw-change').style.display='none';
+  document.getElementById('vw-dashboard').style.display='';
+  document.getElementById('vw-role-label').textContent = vwSession.name;
+  document.getElementById('breadcrumb-role').textContent = 'Verwaltung – ' + vwSession.name;
+  renderVwTickets();
+  renderVwMa();
+}
+
+function logoutVerwaltung() {
+  vwSession=null;
+  document.getElementById('vw-dashboard').style.display='none';
+  document.getElementById('vw-login').style.display='';
+  document.getElementById('vw-email').value='';
+  document.getElementById('vw-pw').value='';
+  document.getElementById('breadcrumb-role').textContent = 'Verwaltungs-Login';
+}
+
+// =====================================================================
+// VERWALTUNG TABS
+// =====================================================================
+function vwTab(id, btn) {
+  ['meldungen','mitarbeiter','users'].forEach(t => document.getElementById('vt-'+t).style.display = t===id?'':'none');
+  document.querySelectorAll('[id^=vt-btn-]').forEach(b => { b.classList.remove('active'); b.style.background='transparent'; b.style.color='var(--primary)'; });
+  btn.style.background='var(--primary)'; btn.style.color='#fff';
+}
+
+// =====================================================================
+// VERWALTUNG TICKETS
+// =====================================================================
+function renderVwTickets() {
+  const statusFilter = document.getElementById('vw-filter-status')?.value||'';
+  const prioFilter = document.getElementById('vw-filter-prio')?.value||'';
+  let tickets = DEMO_TICKETS;
+  if (statusFilter) tickets = tickets.filter(t=>t.status===statusFilter);
+  if (prioFilter) tickets = tickets.filter(t=>t.prio===prioFilter);
+  const prioBadge = p => ({notfall:'🚨 Notfall',hoch:'🔴 Hoch',mittel:'🟡 Mittel',niedrig:'🟢 Niedrig'}[p]||p);
+  const statusBadge = s => ({'offen':'badge-open','inbearbeitung':'badge-inprog','erledigt':'badge-done'}[s]||'badge-open');
+  const statusLabel = s => ({'offen':'Offen','inbearbeitung':'In Bearbeitung','erledigt':'Erledigt'}[s]||s);
+  document.getElementById('vw-ticket-list').innerHTML = tickets.map(t=>`
+    <div class="item ${t.prio==='notfall'||t.prio==='hoch'?'item-urgent':''}">
+      <div>
+        <div style="font-weight:700">${t.id} · ${t.cat} – ${t.bereich}</div>
+        <div class="item-meta">
+          <span class="badge ${statusBadge(t.status)}">${statusLabel(t.status)}</span>
+          &nbsp;${prioBadge(t.prio)} · ${t.date}
+          ${t.assignee?'· Zuständig: '+t.assignee:'· <strong style="color:var(--bad)">Nicht zugewiesen</strong>'}
+          ${t.proof?'· <span style="color:var(--ok)">📸 Nachweis vorhanden</span>':''}
+        </div>
+        <div style="font-size:.82rem;color:var(--ink-soft);margin-top:.2rem">${t.desc}</div>
+      </div>
+      <div class="item-actions">
+        ${t.status!=='erledigt'?`<button class="btn sm secondary" onclick="openAssignModal(${t.id},'${t.cat} – ${t.bereich}')">Zuweisen</button>`:''}
+      </div>
+    </div>
+  `).join('');
+}
+
+// =====================================================================
+// VERWALTUNG MITARBEITER
+// =====================================================================
+function renderVwMa() {
+  document.getElementById('vw-ma-list').innerHTML = DEMO_MA_TIMES.map(ma=>{
+    const pct = Math.min(100,(ma.ist/ma.soll)*100).toFixed(1);
+    const barClass = ma.ampel==='ok'?'ok':ma.ampel==='warn'?'warn':'bad';
+    return `
+    <div class="item">
+      <div style="width:100%">
+        <div style="font-weight:700;margin-bottom:.3rem">${ma.name}</div>
+        <div style="font-size:.85rem;color:var(--ink-soft);margin-bottom:.4rem">
+          Ist: <strong>${ma.ist.toFixed(1)} h</strong> / Soll: <strong>${ma.soll} h</strong> · Konto:
+          <strong style="color:${ma.ampel==='ok'?'var(--ok)':ma.ampel==='warn'?'var(--warn)':'var(--bad)'}">${ma.konto} h</strong>
+        </div>
+        <div class="time-bar-wrap">
+          <div class="time-bar ${barClass}" style="width:${pct}%"></div>
+        </div>
+      </div>
+    </div>
+  `}).join('');
+}
+
+// =====================================================================
+// ZUWEISUNG
+// =====================================================================
+function openAssignModal(id, name) {
+  assignTargetId = id;
+  document.getElementById('assign-task-name').textContent = 'Meldung: ' + name;
+  const modal = document.getElementById('assign-modal');
+  modal.style.display = 'flex';
+  modal.classList.remove('modal-hidden');
+}
+function closeAssignModal() {
+  document.getElementById('assign-modal').style.display = 'none';
+  assignTargetId = null;
+}
+function confirmAssign() {
+  const ma = document.getElementById('assign-ma').value;
+  if (!ma) { alert('Bitte Mitarbeiter wählen.'); return; }
+  const ticket = DEMO_TICKETS.find(t=>t.id===assignTargetId);
+  if (ticket) {
+    ticket.assignee = ma==='lukas'?'Lukas Mayer':'Petra Huber';
+    ticket.status = 'inbearbeitung';
+  }
+  closeAssignModal();
+  renderVwTickets();
+}
+
+// =====================================================================
+// NUTZERVERWALTUNG
+// =====================================================================
+function inviteUser(e) {
+  e.preventDefault();
+  const name = document.getElementById('inv-name').value.trim();
+  const email = document.getElementById('inv-email').value.trim();
+  const rolle = document.getElementById('inv-rolle').value;
+  const err = document.getElementById('inv-err');
+  const ok = document.getElementById('inv-ok');
+  if (!name||!email||!rolle) { err.textContent='Bitte alle Pflichtfelder ausfüllen.'; err.style.display=''; ok.style.display='none'; return; }
+  err.style.display='none';
+  ok.textContent = '✓ Einladung an '+email+' verschickt. Ein temporäres Passwort wurde per E-Mail zugestellt.';
+  ok.style.display='';
+  document.getElementById('inv-name').value='';
+  document.getElementById('inv-email').value='';
+  document.getElementById('inv-rolle').value='';
+  setTimeout(()=>ok.style.display='none',6000);
+}
+
+function deactivateUser(btn, name) {
+  if (!confirm('Nutzer "'+name+'" wirklich deaktivieren?')) return;
+  btn.closest('.item').style.opacity='.4';
+  btn.textContent='Deaktiviert';
+  btn.disabled=true;
+}
+
+// =====================================================================
+// CLOSE MODAL ON BACKDROP
+// =====================================================================
+document.getElementById('assign-modal').addEventListener('click', function(e){
+  if(e.target===this) closeAssignModal();
+});
+</script>
+</body>
+</html>
