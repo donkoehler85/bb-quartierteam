@@ -861,23 +861,23 @@ const DEMO_USERS = [
 ];
 
 const DEMO_BEWOHNER = [
-  { id:'MST12-WG04', pin:'1234', name:'Wohnung 04', objekt:'Musterstraße 12' },
-  { id:'MST12-WG07', pin:'5678', name:'Wohnung 07', objekt:'Musterstraße 12' },
+  { id:'MST12-WG04', pin:'1234', name:'Wohnung 04', objekt:'Musterstra\u00dfe 12' },
+  { id:'MST12-WG07', pin:'5678', name:'Wohnung 07', objekt:'Musterstra\u00dfe 12' },
 ];
 
 const DEMO_TASKS = [
-  { id:1, title:'Hauseingang säubern', type:'routine', prio:'mittel', status:'offen', due:'Heute', objekt:'Musterstraße 12' },
-  { id:2, title:'Treppenhaus OG 1 reinigen', type:'routine', prio:'mittel', status:'offen', due:'Heute', objekt:'Musterstraße 12' },
-  { id:3, title:'Beleuchtung Eingang prüfen', type:'ticket', prio:'hoch', status:'offen', due:'Dringend', objekt:'Musterstraße 12', ticket:'Bewohnermeldung vom 02.12.' },
-  { id:4, title:'Hof kehren', type:'routine', prio:'niedrig', status:'offen', due:'Diese Woche', objekt:'Musterstraße 12' },
-  { id:5, title:'Mülltonne Bereich bereinigen', type:'routine', prio:'niedrig', status:'erledigt', due:'02.12.2026', objekt:'Musterstraße 12' },
+  { id:1, title:'Hauseingang s\u00e4ubern', type:'routine', prio:'mittel', status:'offen', due:'Heute', objekt:'Musterstra\u00dfe 12' },
+  { id:2, title:'Treppenhaus OG 1 reinigen', type:'routine', prio:'mittel', status:'offen', due:'Heute', objekt:'Musterstra\u00dfe 12' },
+  { id:3, title:'Beleuchtung Eingang pr\u00fcfen', type:'ticket', prio:'hoch', status:'offen', due:'Dringend', objekt:'Musterstra\u00dfe 12', ticket:'Bewohnermeldung vom 02.12.' },
+  { id:4, title:'Hof kehren', type:'routine', prio:'niedrig', status:'offen', due:'Diese Woche', objekt:'Musterstra\u00dfe 12' },
+  { id:5, title:'M\u00fclltonne Bereich bereinigen', type:'routine', prio:'niedrig', status:'erledigt', due:'02.12.2026', objekt:'Musterstra\u00dfe 12' },
 ];
 
 const DEMO_TICKETS = [
   { id:'QT-1001', cat:'Reinigung', bereich:'Treppenhaus OG 1', prio:'mittel', status:'offen', date:'04.12.2026', assignee:null, desc:'Schmutz auf den Stufen.' },
   { id:'QT-1002', cat:'Beleuchtung', bereich:'Eingangsbereich', prio:'hoch', status:'inbearbeitung', date:'02.12.2026', assignee:'Lukas Mayer', desc:'Licht funktioniert nicht.' },
-  { id:'QT-1003', cat:'Reparaturanfrage', bereich:'Keller', prio:'hoch', status:'offen', date:'01.12.2026', assignee:null, desc:'Türschloss klemmt.' },
-  { id:'QT-1004', cat:'Außenanlage', bereich:'Hof', prio:'niedrig', status:'erledigt', date:'29.11.2026', assignee:'Lukas Mayer', desc:'Laub liegt herum.', proof:true },
+  { id:'QT-1003', cat:'Reparaturanfrage', bereich:'Keller', prio:'hoch', status:'offen', date:'01.12.2026', assignee:null, desc:'T\u00fcrschloss klemmt.' },
+  { id:'QT-1004', cat:'Au\u00dfenanlage', bereich:'Hof', prio:'niedrig', status:'erledigt', date:'29.11.2026', assignee:'Lukas Mayer', desc:'Laub liegt herum.', proof:true },
   { id:'QT-1005', cat:'Haustechnik', bereich:'Keller', prio:'notfall', status:'offen', date:'05.12.2026', assignee:null, desc:'Wasserrohr tropft.' },
 ];
 
@@ -908,7 +908,7 @@ function showPanel(id) {
 
 function goToRole(role) {
   showPanel(role);
-  const labels = { bewohner:'Bewohner – Schaden melden', mitarbeiter:'Mitarbeiter-Login', verwaltung:'Verwaltungs-Login' };
+  const labels = { bewohner:'Bewohner \u2013 Schaden melden', mitarbeiter:'Mitarbeiter-Login', verwaltung:'Verwaltungs-Login' };
   document.getElementById('breadcrumb-role').textContent = labels[role] || role;
   document.getElementById('breadcrumb-bar').style.display = '';
   window.scrollTo(0, 0);
@@ -929,7 +929,7 @@ function loginBewohner(e) {
   const err = document.getElementById('bew-login-err');
   const user = DEMO_BEWOHNER.find(u => u.id === id && u.pin === pin);
   if (!user) {
-    err.textContent = 'Wohnungs-ID oder PIN ungültig.';
+    err.textContent = 'Wohnungs-ID oder PIN ung\u00fcltig.';
     err.style.display = '';
     return;
   }
@@ -938,8 +938,8 @@ function loginBewohner(e) {
   document.getElementById('bew-login').style.display = 'none';
   document.getElementById('bewohner-bereich').style.display = '';
   document.getElementById('bew-greeting').textContent = 'Hallo, ' + user.name;
-  document.getElementById('bew-subline').textContent = user.objekt + ' · ' + user.name;
-  document.getElementById('breadcrumb-role').textContent = 'Bewohner – ' + user.name;
+  document.getElementById('bew-subline').textContent = user.objekt + ' \u00b7 ' + user.name;
+  document.getElementById('breadcrumb-role').textContent = 'Bewohner \u2013 ' + user.name;
 }
 
 function logoutBewohner() {
@@ -977,7 +977,7 @@ function submitBewMeldung(e) {
   const bereich = document.getElementById('b-bereich').value;
   const prio = document.getElementById('b-prio').value;
   const desc = document.getElementById('b-desc').value.trim();
-  if (!bereich || !prio || !desc) { alert('Bitte alle Pflichtfelder ausfüllen.'); return; }
+  if (!bereich || !prio || !desc) { alert('Bitte alle Pflichtfelder ausf\u00fcllen.'); return; }
   const key = 'QT-' + Math.floor(1000+Math.random()*9000) + '-' + Math.random().toString(36).substring(2,6).toUpperCase();
   document.getElementById('status-key').textContent = key;
   document.getElementById('bew-step2').style.display = 'none';
@@ -1003,9 +1003,9 @@ function queryStatus() {
   const el = document.getElementById('status-result');
   if (!key) { el.innerHTML = ''; return; }
   if (key.startsWith('QT-')) {
-    el.innerHTML = '<div class="alert alert-ok"><strong>'+key+'</strong> – Status: <span class="badge badge-inprog">In Bearbeitung</span> · Zugewiesen: Lukas Mayer · Zuletzt aktualisiert: heute</div>';
+    el.innerHTML = '<div class="alert alert-ok"><strong>'+key+'</strong> \u2013 Status: <span class="badge badge-inprog">In Bearbeitung</span> \u00b7 Zugewiesen: Lukas Mayer \u00b7 Zuletzt aktualisiert: heute</div>';
   } else {
-    el.innerHTML = '<div class="alert alert-bad">Kein Eintrag zu diesem Schlüssel gefunden.</div>';
+    el.innerHTML = '<div class="alert alert-bad">Kein Eintrag zu diesem Schl\u00fcssel gefunden.</div>';
   }
 }
 
@@ -1025,7 +1025,7 @@ function addPhotos(e, previewId) {
       img.alt = f.name;
       const rm = document.createElement('button');
       rm.className = 'photo-remove';
-      rm.textContent = '×';
+      rm.textContent = '\u00d7';
       rm.title = 'Entfernen';
       rm.onclick = () => wrap.remove();
       wrap.appendChild(img); wrap.appendChild(rm);
@@ -1052,7 +1052,7 @@ function loginMitarbeiter(e) {
   const err = document.getElementById('ma-login-err');
   const user = DEMO_USERS.find(u => u.email === email && u.pw === pw && u.role === 'staff');
   if (!user) {
-    err.textContent = 'E-Mail oder Passwort ungültig.';
+    err.textContent = 'E-Mail oder Passwort ung\u00fcltig.';
     err.style.display = '';
     return;
   }
@@ -1072,8 +1072,8 @@ function changePwMitarbeiter(e) {
   const cpw = document.getElementById('ma-pw-confirm').value;
   const err = document.getElementById('ma-pw-err');
   if (npw.length < 8) { err.textContent='Passwort muss mindestens 8 Zeichen haben.'; err.style.display=''; return; }
-  if (!/[A-Z]/.test(npw)||!/[a-z]/.test(npw)||!/[0-9]/.test(npw)) { err.textContent='Groß-, Kleinbuchstaben und Zahl erforderlich.'; err.style.display=''; return; }
-  if (npw !== cpw) { err.textContent='Passwörter stimmen nicht überein.'; err.style.display=''; return; }
+  if (!/[A-Z]/.test(npw)||!/[a-z]/.test(npw)||!/[0-9]/.test(npw)) { err.textContent='Gro\u00df-, Kleinbuchstaben und Zahl erforderlich.'; err.style.display=''; return; }
+  if (npw !== cpw) { err.textContent='Passw\u00f6rter stimmen nicht \u00fcberein.'; err.style.display=''; return; }
   err.style.display = 'none';
   maSession.mustChangePw = false;
   document.getElementById('ma-pw-change').style.display = 'none';
@@ -1085,7 +1085,7 @@ function showMaDashboard() {
   document.getElementById('ma-pw-change').style.display = 'none';
   document.getElementById('ma-dashboard').style.display = '';
   document.getElementById('ma-greeting').textContent = 'Hallo, ' + maSession.name;
-  document.getElementById('breadcrumb-role').textContent = 'Mitarbeiter – ' + maSession.name;
+  document.getElementById('breadcrumb-role').textContent = 'Mitarbeiter \u2013 ' + maSession.name;
   renderMaTasks();
   renderMaZeitkonto();
 }
@@ -1116,19 +1116,22 @@ function renderMaTasks(filter) {
         <div style="font-weight:700">${t.title}</div>
         <div class="item-meta">
           <span class="badge ${t.status==='offen'?'badge-open':t.status==='erledigt'?'badge-done':'badge-inprog'}">${t.status}</span>
-          &nbsp;${t.type==='ticket'?'📋 Bewohnermeldung':'🔁 Routineaufgabe'}
-          &nbsp;·&nbsp;Fällig: ${t.due}
+          &nbsp;${t.type==='ticket'?'\ud83d\udccb Bewohnermeldung':'\ud83d\udd01 Routineaufgabe'}
+          &nbsp;\u00b7&nbsp;F\u00e4llig: ${t.due}
           ${t.ticket?'<br><small style="color:var(--ink-soft)">'+t.ticket+'</small>':''}
         </div>
       </div>
       <div class="item-actions">
-        ${t.status==='offen'?`
-          <button class="btn sm ok" onclick="openLeistung(${t.id},'${t.title.replace(/'/g,'\\'')}')">✓ Erledigt</button>
-          <button class="btn sm danger" onclick="openNm(${t.id},'${t.title.replace(/'/g,'\\'')}')">✗ Nicht möglich</button>
-        `:'<span style="color:var(--ok);font-weight:700;font-size:.85rem">Abgeschlossen</span>'}
+        ${t.status==='offen' ? buildTaskActions(t) : '<span style="color:var(--ok);font-weight:700;font-size:.85rem">Abgeschlossen</span>'}
       </div>
     </div>
   `).join('');
+}
+
+function buildTaskActions(t) {
+  var safeTitle = t.title.replace(/'/g, '&apos;');
+  return '<button class="btn sm ok" onclick="openLeistung(' + t.id + ',\'' + safeTitle + '\')">✓ Erledigt</button>'
+       + ' <button class="btn sm danger" onclick="openNm(' + t.id + ',\'' + safeTitle + '\')">✗ Nicht möglich</button>';
 }
 
 function filterTasks(val) { renderMaTasks(val); }
@@ -1155,7 +1158,7 @@ function submitMaLeistung() {
   const photos = document.getElementById('ma-preview').querySelectorAll('.photo-thumb');
   const err = document.getElementById('ma-leistung-err');
   if (photos.length === 0) {
-    err.textContent = 'Pflichtfoto fehlt – bitte mindestens ein Foto hochladen.';
+    err.textContent = 'Pflichtfoto fehlt \u2013 bitte mindestens ein Foto hochladen.';
     err.style.display = '';
     return;
   }
@@ -1170,7 +1173,7 @@ function submitMaLeistung() {
   renderMaTasks();
   const banner = document.createElement('div');
   banner.className = 'alert alert-ok';
-  banner.textContent = '✓ Aufgabe als erledigt gespeichert. Zeit: '+mins+' min.';
+  banner.textContent = '\u2713 Aufgabe als erledigt gespeichert. Zeit: '+mins+' min.';
   document.getElementById('ma-task-list').prepend(banner);
   setTimeout(()=>banner.remove(),4000);
 }
@@ -1186,7 +1189,7 @@ function closeMaNm() { document.getElementById('ma-nm-form').style.display='none
 function submitMaNm() {
   const grund = document.getElementById('ma-nm-grund').value.trim();
   const err = document.getElementById('ma-nm-err');
-  if (grund.length < 3) { err.textContent='Begründung zu kurz (mindestens 3 Zeichen).'; err.style.display=''; return; }
+  if (grund.length < 3) { err.textContent='Begr\u00fcndung zu kurz (mindestens 3 Zeichen).'; err.style.display=''; return; }
   err.style.display='none';
   const task = DEMO_TASKS.find(t=>t.id===activeTaskId);
   if (task) task.status='nicht_moeglich';
@@ -1232,14 +1235,14 @@ function renderMaZeitkonto() {
       <div class="time-bar ${barClass}" style="width:${pct.toFixed(1)}%"></div>
     </div>
     <p style="font-size:.82rem;color:var(--ink-soft);margin-top:.4rem">
-      Monat: Dezember 2026 · Kappungsgrenze: ±10 h · Ausgleichsfrist: Dez 2027
+      Monat: Dezember 2026 \u00b7 Kappungsgrenze: \u00b110 h \u00b7 Ausgleichsfrist: Dez 2027
     </p>
     <div style="margin-top:1rem">
       <strong style="font-size:.88rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em">Letzte Buchungen</strong>
       <div class="item-list" style="margin-top:.5rem">
-        <div class="item"><div><div style="font-weight:700">Treppenhaus reinigen</div><div class="item-meta">04.12.2026 · 32 min · Leistungsnachweis ✓</div></div></div>
-        <div class="item"><div><div style="font-weight:700">Beleuchtung prüfen</div><div class="item-meta">02.12.2026 · 25 min · Leistungsnachweis ✓</div></div></div>
-        <div class="item"><div><div style="font-weight:700">Routinekontrolle Hof</div><div class="item-meta">01.12.2026 · 18 min · Leistungsnachweis ✓</div></div></div>
+        <div class="item"><div><div style="font-weight:700">Treppenhaus reinigen</div><div class="item-meta">04.12.2026 &middot; 32 min &middot; Leistungsnachweis &#10003;</div></div></div>
+        <div class="item"><div><div style="font-weight:700">Beleuchtung pr&uuml;fen</div><div class="item-meta">02.12.2026 &middot; 25 min &middot; Leistungsnachweis &#10003;</div></div></div>
+        <div class="item"><div><div style="font-weight:700">Routinekontrolle Hof</div><div class="item-meta">01.12.2026 &middot; 18 min &middot; Leistungsnachweis &#10003;</div></div></div>
       </div>
     </div>
   `;
@@ -1254,7 +1257,7 @@ function loginVerwaltung(e) {
   const pw = document.getElementById('vw-pw').value;
   const err = document.getElementById('vw-login-err');
   const user = DEMO_USERS.find(u => u.email === email && u.pw === pw && u.role === 'admin');
-  if (!user) { err.textContent='E-Mail oder Passwort ungültig.'; err.style.display=''; return; }
+  if (!user) { err.textContent='E-Mail oder Passwort ung\u00fcltig.'; err.style.display=''; return; }
   err.style.display='none';
   vwSession = user;
   if (user.mustChangePw) {
@@ -1271,8 +1274,8 @@ function changePwVerwaltung(e) {
   const cpw = document.getElementById('vw-pw-confirm').value;
   const err = document.getElementById('vw-pw-err');
   if (npw.length<8) { err.textContent='Mindestens 8 Zeichen.'; err.style.display=''; return; }
-  if (!/[A-Z]/.test(npw)||!/[a-z]/.test(npw)||!/[0-9]/.test(npw)) { err.textContent='Groß-, Kleinbuchstaben und Zahl erforderlich.'; err.style.display=''; return; }
-  if (npw!==cpw) { err.textContent='Passwörter stimmen nicht überein.'; err.style.display=''; return; }
+  if (!/[A-Z]/.test(npw)||!/[a-z]/.test(npw)||!/[0-9]/.test(npw)) { err.textContent='Gro\u00df-, Kleinbuchstaben und Zahl erforderlich.'; err.style.display=''; return; }
+  if (npw!==cpw) { err.textContent='Passw\u00f6rter stimmen nicht \u00fcberein.'; err.style.display=''; return; }
   err.style.display='none';
   vwSession.mustChangePw=false;
   document.getElementById('vw-pw-change').style.display='none';
@@ -1284,7 +1287,7 @@ function showVwDashboard() {
   document.getElementById('vw-pw-change').style.display='none';
   document.getElementById('vw-dashboard').style.display='';
   document.getElementById('vw-role-label').textContent = vwSession.name;
-  document.getElementById('breadcrumb-role').textContent = 'Verwaltung – ' + vwSession.name;
+  document.getElementById('breadcrumb-role').textContent = 'Verwaltung \u2013 ' + vwSession.name;
   renderVwTickets();
   renderVwMa();
 }
@@ -1316,23 +1319,23 @@ function renderVwTickets() {
   let tickets = DEMO_TICKETS;
   if (statusFilter) tickets = tickets.filter(t=>t.status===statusFilter);
   if (prioFilter) tickets = tickets.filter(t=>t.prio===prioFilter);
-  const prioBadge = p => ({notfall:'🚨 Notfall',hoch:'🔴 Hoch',mittel:'🟡 Mittel',niedrig:'🟢 Niedrig'}[p]||p);
+  const prioBadge = p => ({notfall:'\ud83d\udea8 Notfall',hoch:'\ud83d\udd34 Hoch',mittel:'\ud83d\udfe1 Mittel',niedrig:'\ud83d\udfe2 Niedrig'}[p]||p);
   const statusBadge = s => ({'offen':'badge-open','inbearbeitung':'badge-inprog','erledigt':'badge-done'}[s]||'badge-open');
   const statusLabel = s => ({'offen':'Offen','inbearbeitung':'In Bearbeitung','erledigt':'Erledigt'}[s]||s);
   document.getElementById('vw-ticket-list').innerHTML = tickets.map(t=>`
     <div class="item ${t.prio==='notfall'||t.prio==='hoch'?'item-urgent':''}">
       <div>
-        <div style="font-weight:700">${t.id} · ${t.cat} – ${t.bereich}</div>
+        <div style="font-weight:700">${t.id} \u00b7 ${t.cat} \u2013 ${t.bereich}</div>
         <div class="item-meta">
           <span class="badge ${statusBadge(t.status)}">${statusLabel(t.status)}</span>
-          &nbsp;${prioBadge(t.prio)} · ${t.date}
-          ${t.assignee?'· Zuständig: '+t.assignee:'· <strong style="color:var(--bad)">Nicht zugewiesen</strong>'}
-          ${t.proof?'· <span style="color:var(--ok)">📸 Nachweis vorhanden</span>':''}
+          &nbsp;${prioBadge(t.prio)} \u00b7 ${t.date}
+          ${t.assignee?'\u00b7 Zust\u00e4ndig: '+t.assignee:'\u00b7 <strong style="color:var(--bad)">Nicht zugewiesen</strong>'}
+          ${t.proof?'\u00b7 <span style="color:var(--ok)">\ud83d\udcf8 Nachweis vorhanden</span>':''}
         </div>
         <div style="font-size:.82rem;color:var(--ink-soft);margin-top:.2rem">${t.desc}</div>
       </div>
       <div class="item-actions">
-        ${t.status!=='erledigt'?`<button class="btn sm secondary" onclick="openAssignModal(${t.id},'${t.cat} – ${t.bereich}')">Zuweisen</button>`:''}
+        ${t.status!=='erledigt'?`<button class="btn sm secondary" onclick="openAssignModal(${t.id},'${t.cat} \u2013 ${t.bereich}')">Zuweisen</button>`:''}
       </div>
     </div>
   `).join('');
@@ -1350,7 +1353,7 @@ function renderVwMa() {
       <div style="width:100%">
         <div style="font-weight:700;margin-bottom:.3rem">${ma.name}</div>
         <div style="font-size:.85rem;color:var(--ink-soft);margin-bottom:.4rem">
-          Ist: <strong>${ma.ist.toFixed(1)} h</strong> / Soll: <strong>${ma.soll} h</strong> · Konto:
+          Ist: <strong>${ma.ist.toFixed(1)} h</strong> / Soll: <strong>${ma.soll} h</strong> \u00b7 Konto:
           <strong style="color:${ma.ampel==='ok'?'var(--ok)':ma.ampel==='warn'?'var(--warn)':'var(--bad)'}">${ma.konto} h</strong>
         </div>
         <div class="time-bar-wrap">
@@ -1377,7 +1380,7 @@ function closeAssignModal() {
 }
 function confirmAssign() {
   const ma = document.getElementById('assign-ma').value;
-  if (!ma) { alert('Bitte Mitarbeiter wählen.'); return; }
+  if (!ma) { alert('Bitte Mitarbeiter w\u00e4hlen.'); return; }
   const ticket = DEMO_TICKETS.find(t=>t.id===assignTargetId);
   if (ticket) {
     ticket.assignee = ma==='lukas'?'Lukas Mayer':'Petra Huber';
@@ -1397,9 +1400,9 @@ function inviteUser(e) {
   const rolle = document.getElementById('inv-rolle').value;
   const err = document.getElementById('inv-err');
   const ok = document.getElementById('inv-ok');
-  if (!name||!email||!rolle) { err.textContent='Bitte alle Pflichtfelder ausfüllen.'; err.style.display=''; ok.style.display='none'; return; }
+  if (!name||!email||!rolle) { err.textContent='Bitte alle Pflichtfelder ausf\u00fcllen.'; err.style.display=''; ok.style.display='none'; return; }
   err.style.display='none';
-  ok.textContent = '✓ Einladung an '+email+' verschickt. Ein temporäres Passwort wurde per E-Mail zugestellt.';
+  ok.textContent = '\u2713 Einladung an '+email+' verschickt. Ein tempor\u00e4res Passwort wurde per E-Mail zugestellt.';
   ok.style.display='';
   document.getElementById('inv-name').value='';
   document.getElementById('inv-email').value='';
