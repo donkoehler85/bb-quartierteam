@@ -1313,31 +1313,42 @@ function vwTab(id, btn) {
 // VERWALTUNG TICKETS
 // =====================================================================
 function renderVwTickets() {
-  const statusFilter = document.getElementById('vw-filter-status')?.value||'';
-  const prioFilter = document.getElementById('vw-filter-prio')?.value||'';
-  let tickets = DEMO_TICKETS;
-  if (statusFilter) tickets = tickets.filter(t=>t.status===statusFilter);
-  if (prioFilter) tickets = tickets.filter(t=>t.prio===prioFilter);
-  const prioBadge = p => ({notfall:'\ud83d\udea8 Notfall',hoch:'\ud83d\udd34 Hoch',mittel:'\ud83d\udfe1 Mittel',niedrig:'\ud83d\udfe2 Niedrig'}[p]||p);
-  const statusBadge = s => ({'offen':'badge-open','inbearbeitung':'badge-inprog','erledigt':'badge-done'}[s]||'badge-open');
-  const statusLabel = s => ({'offen':'Offen','inbearbeitung':'In Bearbeitung','erledigt':'Erledigt'}[s]||s);
-  document.getElementById('vw-ticket-list').innerHTML = tickets.map(t=>`
-    <div class="item ${t.prio==='notfall'||t.prio==='hoch'?'item-urgent':''}">
-      <div>
-        <div style="font-weight:700">${t.id} \u00b7 ${t.cat} \u2013 ${t.bereich}</div>
-        <div class="item-meta">
-          <span class="badge ${statusBadge(t.status)}">${statusLabel(t.status)}</span>
-          &nbsp;${prioBadge(t.prio)} \u00b7 ${t.date}
-          ${t.assignee?'\u00b7 Zust\u00e4ndig: '+t.assignee:'\u00b7 <strong style="color:var(--bad)">Nicht zugewiesen</strong>'}
-          ${t.proof?'\u00b7 <span style="color:var(--ok)">\ud83d\udcf8 Nachweis vorhanden</span>':''}
-        </div>
-        <div style="font-size:.82rem;color:var(--ink-soft);margin-top:.2rem">${t.desc}</div>
-      </div>
-      <div class="item-actions">
-        ${t.status!=='erledigt'?'<button class="btn sm secondary" onclick="openAssignModal(\''+t.id+'\',\''+t.cat+' \u2013 '+t.bereich+'\')">Zuweisen</button>':''}
-      </div>
-    </div>
-  `).join('');
+  var statusFilter = (document.getElementById('vw-filter-status')||{}).value||'';
+  var prioFilter = (document.getElementById('vw-filter-prio')||{}).value||'';
+  var tickets = DEMO_TICKETS.slice();
+  if (statusFilter) tickets = tickets.filter(function(t){return t.status===statusFilter;});
+  if (prioFilter)   tickets = tickets.filter(function(t){return t.prio===prioFilter;});
+  var prioBadge  = function(p){return {notfall:'\ud83d\udea8 Notfall',hoch:'\ud83d\udd34 Hoch',mittel:'\ud83d\udfe1 Mittel',niedrig:'\ud83d\udfe2 Niedrig'}[p]||p;};
+  var statusBadge = function(s){return {'offen':'badge-open','inbearbeitung':'badge-inprog','erledigt':'badge-done'}[s]||'badge-open';};
+  var statusLabel = function(s){return {'offen':'Offen','inbearbeitung':'In Bearbeitung','erledigt':'Erledigt'}[s]||s;};
+  var list = document.getElementById('vw-ticket-list');
+  list.innerHTML = '';
+  tickets.forEach(function(t) {
+    var div = document.createElement('div');
+    div.className = 'item' + (t.prio==='notfall'||t.prio==='hoch'?' item-urgent':'');
+    var assigneeHtml = t.assignee
+      ? '&nbsp;&middot; Zust&auml;ndig: ' + t.assignee
+      : '&nbsp;&middot; <strong style="color:var(--bad)">Nicht zugewiesen</strong>';
+    var proofHtml = t.proof ? '&nbsp;&middot; <span style="color:var(--ok)">&#128248; Nachweis vorhanden</span>' : '';
+    div.innerHTML =
+      '<div>'
+      + '<div style="font-weight:700">' + t.id + ' &middot; ' + t.cat + ' &ndash; ' + t.bereich + '</div>'
+      + '<div class="item-meta">'
+      + '<span class="badge ' + statusBadge(t.status) + '">' + statusLabel(t.status) + '</span>'
+      + '&nbsp;' + prioBadge(t.prio) + ' &middot; ' + t.date
+      + assigneeHtml + proofHtml
+      + '</div>'
+      + '<div style="font-size:.82rem;color:var(--ink-soft);margin-top:.2rem">' + t.desc + '</div>'
+      + '</div>'
+      + '<div class="item-actions">'
+      + (t.status !== 'erledigt' ? '<button class="btn sm secondary vw-assign-btn">Zuweisen</button>' : '')
+      + '</div>';
+    if (t.status !== 'erledigt') {
+      var btn = div.querySelector('.vw-assign-btn');
+      (function(tid, tlabel){ btn.addEventListener('click', function(){ openAssignModal(tid, tlabel); }); })(t.id, t.cat + ' \u2013 ' + t.bereich);
+    }
+    list.appendChild(div);
+  });
 }
 
 // =====================================================================
