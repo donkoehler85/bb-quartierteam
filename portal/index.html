@@ -838,8 +838,6 @@ textarea{resize:vertical;min-height:5rem}
       <label for="assign-ma">Mitarbeiter wählen</label>
       <select id="assign-ma">
         <option value="">– wählen –</option>
-        <option value="lukas">Lukas Mayer</option>
-        <option value="petra">Petra Huber</option>
       </select>
     </div>
     <div style="display:flex;gap:.6rem;margin-top:.5rem">
@@ -1370,7 +1368,16 @@ function renderVwMa() {
 function openAssignModal(id, name) {
   assignTargetId = id;
   document.getElementById('assign-task-name').textContent = 'Meldung: ' + name;
-  const modal = document.getElementById('assign-modal');
+  // Dropdown dynamisch aus allen Mitarbeitern bef\u00fcllen
+  var sel = document.getElementById('assign-ma');
+  sel.innerHTML = '<option value="">\u2013 w\u00e4hlen \u2013</option>';
+  DEMO_USERS.filter(function(u){ return u.role === 'staff'; }).forEach(function(u) {
+    var opt = document.createElement('option');
+    opt.value = u.name;
+    opt.textContent = u.name;
+    sel.appendChild(opt);
+  });
+  var modal = document.getElementById('assign-modal');
   modal.style.display = 'flex';
   modal.classList.remove('modal-hidden');
 }
@@ -1379,11 +1386,11 @@ function closeAssignModal() {
   assignTargetId = null;
 }
 function confirmAssign() {
-  const ma = document.getElementById('assign-ma').value;
+  var ma = document.getElementById('assign-ma').value;
   if (!ma) { alert('Bitte Mitarbeiter w\u00e4hlen.'); return; }
-  const ticket = DEMO_TICKETS.find(t=>t.id===assignTargetId);
+  var ticket = DEMO_TICKETS.find(function(t){ return t.id === assignTargetId; });
   if (ticket) {
-    ticket.assignee = ma==='lukas'?'Lukas Mayer':'Petra Huber';
+    ticket.assignee = ma;
     ticket.status = 'inbearbeitung';
   }
   closeAssignModal();
