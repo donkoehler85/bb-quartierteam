@@ -853,6 +853,7 @@ textarea{resize:vertical;min-height:5rem}
 // =====================================================================
 const DEMO_USERS = [
   { email:'mitarbeiter@demo.de', pw:'Start123', role:'staff', name:'Lukas Mayer', mustChangePw:false },
+  { email:'petra@demo.de',       pw:'Start456', role:'staff', name:'Petra Huber', mustChangePw:false },
   { email:'neu@demo.de',         pw:'TempPass1', role:'staff', name:'Tom Neumann', mustChangePw:true },
   { email:'verwaltung@demo.de',  pw:'Admin123', role:'admin', name:'Anna Schmidt', mustChangePw:false },
   { email:'neu-admin@demo.de',   pw:'TempAdmin1', role:'admin', name:'Peter Meier', mustChangePw:true },
@@ -1333,7 +1334,7 @@ function renderVwTickets() {
         <div style="font-size:.82rem;color:var(--ink-soft);margin-top:.2rem">${t.desc}</div>
       </div>
       <div class="item-actions">
-        ${t.status!=='erledigt'?`<button class="btn sm secondary" onclick="openAssignModal(${t.id},'${t.cat} \u2013 ${t.bereich}')">Zuweisen</button>`:''}
+        ${t.status!=='erledigt'?'<button class="btn sm secondary" onclick="openAssignModal(\''+t.id+'\',\''+t.cat+' \u2013 '+t.bereich+'\')">Zuweisen</button>':''}
       </div>
     </div>
   `).join('');
