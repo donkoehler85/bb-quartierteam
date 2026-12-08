@@ -1,0 +1,2092 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "B&B QuartierTeam Service-App API",
+    "version": "3.0.0",
+    "description": "Ticket- und Leistungsdokumentation für Bewohner, Quartiermeister, Verwaltung und Administration.\nAufbau: Browser-App (PWA) unter app.quartierteam.de, API unter /api/v1.\nGrundregeln:\n- Objekt-Zugriff: Nicht zugängliche Objekte liefern 404 (nicht 403), verbotene Aktionen auf sichtbaren Objekten 403.\n- Fehler: application/problem+json mit Feld `code` (siehe Schema Problem).\n- Schreibzugriffe von Angemeldeten: Cookie-Sitzung plus Header X-CSRF-Token (Double-Submit).\n- Wiederholungsschutz: Header Idempotency-Key bzw. Feld clientRequestId, wo angegeben.\n- IDs in URLs sind 26-stellige öffentliche Kennungen (ULID-Alphabet), nie fortlaufende Nummern.\n"
+  },
+  "servers": [
+    {
+      "url": "https://app.quartierteam.de/api/v1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "public",
+      "description": "Bewohner per QR-Code",
+      "ohne Konto": null
+    },
+    {
+      "name": "tasks",
+      "description": "Aufgaben der Quartiermeister (ersetzt die frühere Seite Meldungen)"
+    },
+    {
+      "name": "service-logs",
+      "description": "Leistungserfassung mit Katalog",
+      "Pflichtfoto und Zeit": null
+    },
+    {
+      "name": "staff",
+      "description": "Abwesenheit",
+      "erledigte Aufgaben": null,
+      "Arbeitszeitkonto": null
+    },
+    {
+      "name": "admin",
+      "description": "Konfiguration und Nutzerverwaltung"
+    },
+    {
+      "name": "dashboard",
+      "description": "Leistungsübersicht je Rolle"
+    },
+    {
+      "name": "webhooks",
+      "description": "WhatsApp-Eingang"
+    }
+  ],
+  "security": [
+    {
+      "cookieAuth": []
+    }
+  ],
+  "paths": {
+    "/public/qr/{token}": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "security": [],
+        "summary": "Objekt zum QR-Code (Name, Bereiche). Das Objekt ist damit festgelegt und nicht änderbar.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/QrToken"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QrInfo"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/public/qr/{token}/issues": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "security": [],
+        "summary": "Anonyme Mängelübersicht des Hauses (offen oder Historie). Keine Namen, keine Freitexte der Bewohner.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/QrToken"
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "history"
+              ],
+              "default": "open"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicIssueList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/public/tickets": {
+      "post": {
+        "tags": [
+          "public"
+        ],
+        "security": [],
+        "summary": "Mangel melden. Antwort enthält den Statusschlüssel (wird nur einmal angezeigt).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicTicketCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Angelegt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicTicketCreated"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Wiederholung derselben Anfrage (clientRequestId)",
+            "derselbe Schlüssel": null
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/public/status": {
+      "post": {
+        "tags": [
+          "public"
+        ],
+        "security": [],
+        "summary": "Status zu einem Statusschlüssel",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "key"
+                ],
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "$ref": "#/components/schemas/WorkStatus"
+                    },
+                    "summary": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "category": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tasks": {
+      "get": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Aufgabenliste mit Filter nach Objekt, Zuständigem und Status (Standard für Quartiermeister)",
+        "parameters": [
+          {
+            "name": "property",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/WorkStatus"
+            }
+          },
+          {
+            "name": "mine",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "assignee",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "dueBefore",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 25
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskPage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Aufgabe anlegen (auch ohne Meldung). Zuweisung nur an Mitarbeitende mit Zugriff aufs Objekt.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Angelegt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "$ref": "#/components/schemas/Id"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tasks/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Aufgabe (ETag = rowVersion)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Aufgabe ändern, z. B. Zuständigen setzen (If-Match mit rowVersion erforderlich)",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "428": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/tasks/{id}/complete": {
+      "post": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Button \"Erledigt\". Verlangt eine abgeschlossene Leistung dieser Aufgabe, und damit mindestens ein Foto.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "serviceLogId"
+                ],
+                "properties": {
+                  "serviceLogId": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "comment": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "422": {
+            "description": "code=photo_required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tasks/{id}/not-possible": {
+      "post": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Button \"Nicht möglich\". Kommentar ist Pflicht (mind. 3 Zeichen).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "comment"
+                ],
+                "properties": {
+                  "comment": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/tasks/{id}/reopen": {
+      "post": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Erledigte oder nicht mögliche Aufgabe wieder öffnen (Begründung Pflicht)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "reason"
+                ],
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/ticket-categories": {
+      "get": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Kategorien für interne Formulare",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/service-catalog": {
+      "get": {
+        "tags": [
+          "service-logs"
+        ],
+        "summary": "Leistungskatalog mit Vorgabezeiten (\"Was wurde getan?\")",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CatalogItem"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/service-logs/from-catalog": {
+      "post": {
+        "tags": [
+          "service-logs"
+        ],
+        "summary": "Leistung aus dem Katalog beginnen. Objekt, Datum und Vorgabezeit sind vorbelegt; abgeschlossen wird erst mit Foto.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServiceLogFromCatalog"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Angelegt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "$ref": "#/components/schemas/Id"
+                    },
+                    "durationMin": {
+                      "type": "integer"
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/attachments": {
+      "post": {
+        "tags": [
+          "service-logs"
+        ],
+        "summary": "Foto hochladen (rohe Bilddaten, max. 10 MB). Server prüft Typ am Inhalt, entfernt Metadaten, verkleinert.",
+        "parameters": [
+          {
+            "name": "parent",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ticket",
+                "task",
+                "service_log"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/heic": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Gespeichert",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "$ref": "#/components/schemas/Id"
+                    },
+                    "width": {
+                      "type": "integer"
+                    },
+                    "height": {
+                      "type": "integer"
+                    },
+                    "sizeBytes": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/attachments/{id}/file": {
+      "get": {
+        "tags": [
+          "service-logs"
+        ],
+        "summary": "Bilddatei, nur nach Rechteprüfung (Cache-Control private, no-store)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "name": "variant",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "thumb",
+                "full"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "WebP-Bild",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/service-logs/{id}/complete": {
+      "post": {
+        "tags": [
+          "service-logs"
+        ],
+        "summary": "Leistung abschließen. Schlägt ohne Foto mit 422 photo_required fehl.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/service-logs/{id}/corrections": {
+      "post": {
+        "tags": [
+          "service-logs"
+        ],
+        "summary": "Korrektur mit Begründung (alte Fassung bleibt erhalten, Freigabe beginnt von vorn)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "reason"
+                ],
+                "properties": {
+                  "activity": {
+                    "type": "string"
+                  },
+                  "performedOn": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "internalNote": {
+                    "type": "string"
+                  },
+                  "durationMin": {
+                    "type": "integer"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 3
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Neue Fassung"
+          }
+        }
+      }
+    },
+    "/service-logs/{id}/release": {
+      "post": {
+        "tags": [
+          "service-logs"
+        ],
+        "summary": "Freigabe vorschlagen (Mitarbeit) oder freigeben (nur Administration)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "state"
+                ],
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "internal",
+                      "proposed",
+                      "released"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/time-entries/{id}/billing": {
+      "patch": {
+        "tags": [
+          "service-logs"
+        ],
+        "summary": "Abrechnungsbewertung (nur Administration). Erfasste Zeit ist nicht automatisch abrechenbar.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "billingStatus"
+                ],
+                "properties": {
+                  "billingStatus": {
+                    "type": "string",
+                    "enum": [
+                      "nicht_bewertet",
+                      "abrechenbar",
+                      "nicht_abrechenbar",
+                      "pauschal"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/absences": {
+      "get": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Eigene Abwesenheiten (Administration: alle)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Urlaub oder Krankheit eintragen. Bei Krankheit wird weder Grund noch Diagnose gespeichert.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AbsenceCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Angelegt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "$ref": "#/components/schemas/Id"
+                    },
+                    "openTasks": {
+                      "type": "integer",
+                      "description": "Aufgaben im Zeitraum, die Ersatz brauchen"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/absences/{id}": {
+      "delete": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Abwesenheit zurücknehmen (nur eigene, nur künftige bzw. laufende)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Gelöscht"
+          }
+        }
+      }
+    },
+    "/me/completed-tasks": {
+      "get": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Eigene erledigte Aufgaben (Mitarbeiter-Dashboard)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/me/time-account": {
+      "get": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Eigenes Arbeitszeitkonto mit Ampel, Kappung (+/-10 h) und Ausgleichsfrist (12 Monate)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimeAccount"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/cover-needs": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Aufgaben im Zeitraum, deren Zuständige abwesend sind (Ersatzplanung)",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/time-accounts": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Konten aller Mitarbeitenden mit Ampel und frühester Frist",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/users/{id}/time-account": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Arbeitszeitkonto einer Person",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/users/{id}/time-adjustments": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Manuelle Kontobuchung mit Begründung (z. B. Auszahlung, Korrektur)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "month",
+                  "minutes",
+                  "reason"
+                ],
+                "properties": {
+                  "month": {
+                    "type": "string",
+                    "example": "2026-11"
+                  },
+                  "minutes": {
+                    "type": "integer"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Gebucht"
+          }
+        }
+      }
+    },
+    "/admin/users": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Nutzerliste",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Nutzer anlegen (Mitarbeiter, Verwalter, Eigentümer, Beirat). Startpasswort wird einmal angezeigt.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Angelegt"
+          }
+        }
+      }
+    },
+    "/admin/users/{id}": {
+      "patch": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Nutzer ändern oder deaktivieren",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/users/{id}/properties": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Objekt-Zuordnung (und Rechte für Fotos/Zeiten bei Externen) setzen",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/users/{id}/target": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Individuelle monatliche Sollarbeitszeit (gültig ab Datum)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "monthlyTargetMin",
+                  "validFrom"
+                ],
+                "properties": {
+                  "monthlyTargetMin": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 13200
+                  },
+                  "validFrom": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/properties": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Objekte",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Objekt anlegen",
+        "responses": {
+          "201": {
+            "description": "Angelegt"
+          }
+        }
+      }
+    },
+    "/admin/properties/{id}/qr": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "QR-Code erzeugen bzw. erneuern (alter Code wird ungültig)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Neuer Token",
+            "einmalig angezeigt": null
+          }
+        }
+      }
+    },
+    "/admin/categories": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Mangel-Kategorien",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Kategorien speichern (anlegen",
+        "umbenennen": null,
+        "deaktivieren": null,
+        "Reihenfolge)": null,
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/catalog": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Leistungskatalog inkl. Vorgabezeiten",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Leistungskatalog speichern",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/routines": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Wöchentliche Routinen",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Routine anlegen (Objekt",
+        "Leistung": null,
+        "Wochentag": null,
+        "Zuständiger)": null,
+        "responses": {
+          "201": {
+            "description": "Angelegt"
+          }
+        }
+      }
+    },
+    "/admin/settings": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Parameter (Kappung",
+        "Ausgleichszeitraum": null,
+        "Fristen)": null,
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/settings/{key}": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Parameter ändern",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "account_cap_plus_min",
+                "account_cap_minus_min",
+                "account_warn_ratio",
+                "account_balance_months",
+                "account_deadline_warn_days",
+                "absence_credits_target",
+                "staff_backdate_days",
+                "staff_correction_days"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "oneOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/dashboard/service-logs": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Leistungsliste",
+        "Externe sehen nur Freigegebenes (Felder fehlen vollständig": null,
+        "nicht nur versteckt)": null,
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/dashboard/summary": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Summen (abrechenbare Zeit nur intern)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/webhooks/whatsapp": {
+      "get": {
+        "tags": [
+          "webhooks"
+        ],
+        "security": [],
+        "summary": "Einrichtung bei Meta (hub.challenge)",
+        "responses": {
+          "200": {
+            "description": "Challenge als Text"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "webhooks"
+        ],
+        "security": [],
+        "summary": "Eingehende WhatsApp-Nachrichten. Signatur X-Hub-Signature-256 über den rohen Body. Antwortet immer 200 nach gültiger Signatur.",
+        "parameters": [
+          {
+            "name": "X-Hub-Signature-256",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Angenommen"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "cookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "bb_session"
+      }
+    },
+    "parameters": {
+      "Id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Id"
+        }
+      },
+      "QrToken": {
+        "name": "token",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 64
+        }
+      }
+    },
+    "responses": {
+      "Problem": {
+        "description": "Fehler",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Id": {
+        "type": "string",
+        "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+      },
+      "WorkStatus": {
+        "type": "string",
+        "enum": [
+          "offen",
+          "erledigt",
+          "nicht_moeglich"
+        ]
+      },
+      "Problem": {
+        "type": "object",
+        "required": [
+          "status",
+          "code",
+          "title"
+        ],
+        "properties": {
+          "status": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "validation_failed",
+              "unauthorized",
+              "forbidden",
+              "not_found",
+              "version_conflict",
+              "invalid_transition",
+              "reason_required",
+              "photo_required",
+              "business_rule",
+              "rate_limited",
+              "precondition_required",
+              "too_large",
+              "unsupported_type",
+              "corrupt",
+              "limit_reached",
+              "internal_error"
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "Category": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string",
+            "nullable": true
+          },
+          "needsExpertCheck": {
+            "type": "boolean"
+          }
+        }
+      },
+      "QrInfo": {
+        "type": "object",
+        "description": "Objekt und Kategorien in einer Antwort. Das Objekt steht allein durch den QR-Code fest.",
+        "properties": {
+          "propertyName": {
+            "type": "string"
+          },
+          "areas": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Category"
+            }
+          }
+        }
+      },
+      "PublicIssue": {
+        "type": "object",
+        "description": "Bewusst ohne Freitext des Meldenden und ohne Namen.",
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "area": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/WorkStatus"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "reportedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "closedOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          }
+        }
+      },
+      "PublicIssueList": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicIssue"
+            }
+          }
+        }
+      },
+      "PublicTicketCreate": {
+        "type": "object",
+        "required": [
+          "qrToken",
+          "category",
+          "title",
+          "description",
+          "clientRequestId",
+          "consentVersion"
+        ],
+        "properties": {
+          "qrToken": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "example": "reinigung"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 160
+          },
+          "description": "{ type: string, minLength: 5, maxLength: 4000 }",
+          "areaLabel": {
+            "type": "string"
+          },
+          "contact": {
+            "type": "object",
+            "description": "Freiwillig, nur für Rückfragen",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              }
+            }
+          },
+          "clientRequestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "consentVersion": {
+            "type": "string"
+          },
+          "website": {
+            "type": "string",
+            "maxLength": 0,
+            "description": "Honeypot"
+          }
+        }
+      },
+      "PublicTicketCreated": {
+        "type": "object",
+        "properties": {
+          "ticketRef": {
+            "type": "string",
+            "description": "Kurze Referenz zur Meldung"
+          },
+          "notice": {
+            "type": "string"
+          },
+          "statusKey": {
+            "type": "string",
+            "description": "Wird nur einmal angezeigt, gespeichert wird nur ein Prüfwert"
+          }
+        }
+      },
+      "Task": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "propertyId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "propertyName": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/WorkStatus"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "assignee": {
+            "type": "string",
+            "nullable": true
+          },
+          "outcomeComment": {
+            "type": "string",
+            "nullable": true
+          },
+          "rowVersion": {
+            "type": "integer"
+          }
+        }
+      },
+      "TaskPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Task"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "TaskCreate": {
+        "type": "object",
+        "required": [
+          "propertyId",
+          "title"
+        ],
+        "properties": {
+          "propertyId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "ticketId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "taskType": {
+            "type": "string",
+            "enum": [
+              "einmalig",
+              "routine"
+            ]
+          },
+          "assigneeId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "TaskPatch": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "assigneeId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Id"
+              }
+            ],
+            "nullable": true
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "externalVisible": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CatalogItem": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "defaultMinutes": {
+            "type": "integer"
+          },
+          "group": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ServiceLogFromCatalog": {
+        "type": "object",
+        "required": [
+          "propertyId",
+          "catalogItemKey"
+        ],
+        "properties": {
+          "propertyId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "taskId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "catalogItemKey": {
+            "type": "string"
+          },
+          "performedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "durationMin": {
+            "type": "integer",
+            "description": "Überschreibt die Vorgabezeit"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      },
+      "AbsenceCreate": {
+        "type": "object",
+        "required": [
+          "kind",
+          "from",
+          "to"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "urlaub",
+              "krank"
+            ]
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "note": {
+            "type": "string",
+            "description": "Nur bei Urlaub"
+          },
+          "userId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Id"
+              }
+            ],
+            "description": "Nur Administration"
+          }
+        }
+      },
+      "UserCreate": {
+        "type": "object",
+        "required": [
+          "email",
+          "displayName",
+          "role"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "verwalter",
+              "eigentuemer",
+              "beirat"
+            ]
+          },
+          "organizationId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "propertyIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          "canSeePhotos": {
+            "type": "boolean"
+          },
+          "canSeeTimes": {
+            "type": "boolean"
+          },
+          "seesAllProperties": {
+            "type": "boolean"
+          },
+          "monthlyTargetMin": {
+            "type": "integer"
+          },
+          "validFrom": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "TimeAccount": {
+        "type": "object",
+        "properties": {
+          "balanceMin": {
+            "type": "integer",
+            "description": "Summe der abgeschlossenen Monate"
+          },
+          "light": {
+            "type": "string",
+            "enum": [
+              "gruen",
+              "gelb",
+              "rot"
+            ]
+          },
+          "overBy": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "oldestOpen": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "month": {
+                "type": "string"
+              },
+              "minutes": {
+                "type": "integer"
+              }
+            }
+          },
+          "deadline": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "date": {
+                "type": "string",
+                "format": "date"
+              },
+              "daysLeft": {
+                "type": "integer"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "keine",
+                  "ok",
+                  "bald",
+                  "ueberfaellig"
+                ]
+              }
+            }
+          },
+          "provisionalCurrentMin": {
+            "type": "integer",
+            "nullable": true
+          },
+          "months": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "month": {
+                  "type": "string"
+                },
+                "targetMin": {
+                  "type": "integer"
+                },
+                "workedMin": {
+                  "type": "integer"
+                },
+                "absenceCreditMin": {
+                  "type": "integer"
+                },
+                "adjustmentMin": {
+                  "type": "integer"
+                },
+                "diffMin": {
+                  "type": "integer"
+                },
+                "closed": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
