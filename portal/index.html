@@ -308,17 +308,17 @@ textarea{resize:vertical;min-height:5rem}
 
       <!-- TICKET-ÜBERSICHT -->
       <div id="bew-uebersicht">
-        <!-- Stat-Zeile -->
+        <!-- Stat-Kacheln (klickbar) -->
         <div class="dash-grid" style="margin-bottom:1.2rem">
-          <div class="stat-card">
+          <div class="stat-tile" id="bew-tile-offen" onclick="bewTicketFilter('offen')" tabindex="0" role="button">
             <div class="num" id="bew-count-offen" style="color:var(--bad)">0</div>
             <div class="lbl">Offen</div>
           </div>
-          <div class="stat-card">
+          <div class="stat-tile" id="bew-tile-inprog" onclick="bewTicketFilter('inbearbeitung')" tabindex="0" role="button">
             <div class="num" id="bew-count-inprog" style="color:var(--warn)">0</div>
             <div class="lbl">In Bearbeitung</div>
           </div>
-          <div class="stat-card">
+          <div class="stat-tile" id="bew-tile-done" onclick="bewTicketFilter('erledigt')" tabindex="0" role="button">
             <div class="num" id="bew-count-done" style="color:var(--ok)">0</div>
             <div class="lbl">Erledigt</div>
           </div>
@@ -881,11 +881,29 @@ const DEMO_TASKS = [
 ];
 
 const DEMO_TICKETS = [
-  { id:'QT-1001', cat:'Reinigung', bereich:'Treppenhaus OG 1', prio:'mittel', status:'offen', date:'04.12.2026', assignee:null, desc:'Schmutz auf den Stufen.' },
-  { id:'QT-1002', cat:'Beleuchtung', bereich:'Eingangsbereich', prio:'hoch', status:'inbearbeitung', date:'02.12.2026', assignee:'Lukas Mayer', desc:'Licht funktioniert nicht.' },
-  { id:'QT-1003', cat:'Reparaturanfrage', bereich:'Keller', prio:'hoch', status:'offen', date:'01.12.2026', assignee:null, desc:'T\u00fcrschloss klemmt.' },
-  { id:'QT-1004', cat:'Au\u00dfenanlage', bereich:'Hof', prio:'niedrig', status:'erledigt', date:'29.11.2026', assignee:'Lukas Mayer', desc:'Laub liegt herum.', proof:true },
-  { id:'QT-1005', cat:'Haustechnik', bereich:'Keller', prio:'notfall', status:'offen', date:'05.12.2026', assignee:null, desc:'Wasserrohr tropft.' },
+  { id:'QT-1001', cat:'Reinigung', bereich:'Treppenhaus OG 1', prio:'mittel', status:'offen', date:'04.12.2026', assignee:null, desc:'Schmutz auf den Stufen.',
+    timeline:[
+      { ts:'04.12.2026, 09:14', label:'Meldung eingegangen', type:'created' },
+    ]},
+  { id:'QT-1002', cat:'Beleuchtung', bereich:'Eingangsbereich', prio:'hoch', status:'inbearbeitung', date:'02.12.2026', assignee:'Lukas Mayer', desc:'Licht funktioniert nicht.',
+    timeline:[
+      { ts:'02.12.2026, 11:30', label:'Meldung eingegangen', type:'created' },
+      { ts:'03.12.2026, 08:05', label:'Von Mitarbeiter \u00fcbernommen', type:'assigned' },
+    ]},
+  { id:'QT-1003', cat:'Reparaturanfrage', bereich:'Keller', prio:'hoch', status:'offen', date:'01.12.2026', assignee:null, desc:'T\u00fcrschloss klemmt.',
+    timeline:[
+      { ts:'01.12.2026, 14:22', label:'Meldung eingegangen', type:'created' },
+    ]},
+  { id:'QT-1004', cat:'Au\u00dfenanlage', bereich:'Hof', prio:'niedrig', status:'erledigt', date:'29.11.2026', assignee:'Lukas Mayer', desc:'Laub liegt herum.', proof:true,
+    timeline:[
+      { ts:'29.11.2026, 10:00', label:'Meldung eingegangen', type:'created' },
+      { ts:'29.11.2026, 13:15', label:'Von Mitarbeiter \u00fcbernommen', type:'assigned' },
+      { ts:'29.11.2026, 15:40', label:'Erledigt \u2013 Fotodokumentation hochgeladen', type:'done' },
+    ]},
+  { id:'QT-1005', cat:'Haustechnik', bereich:'Keller', prio:'notfall', status:'offen', date:'05.12.2026', assignee:null, desc:'Wasserrohr tropft.',
+    timeline:[
+      { ts:'05.12.2026, 07:48', label:'Meldung eingegangen', type:'created' },
+    ]},
 ];
 
 const DEMO_MA_DATA = {
@@ -1017,23 +1035,25 @@ var bewActiveFilter = 'alle';
 
 function bewTicketFilter(filter) {
   bewActiveFilter = filter;
-  ['alle','offen','inprog','erledigt'].forEach(function(k) {
-    var id = 'bew-ftab-' + k;
-    var el = document.getElementById(id);
-    if (!el) return;
-    el.className = 'btn sm' + (
-      (k === 'alle' && filter === 'alle') ||
-      (k === 'offen' && filter === 'offen') ||
-      (k === 'inprog' && filter === 'inbearbeitung') ||
-      (k === 'erledigt' && filter === 'erledigt') ? '' : ' ghost');
+  // Filter-Tabs
+  var tabMap = { alle:'alle', offen:'offen', inprog:'inbearbeitung', erledigt:'erledigt' };
+  Object.keys(tabMap).forEach(function(k) {
+    var el = document.getElementById('bew-ftab-' + k);
+    if (el) el.className = 'btn sm' + (tabMap[k] === filter ? '' : ' ghost');
+  });
+  // Kacheln
+  var tileMap = { offen:'offen', inprog:'inbearbeitung', done:'erledigt' };
+  Object.keys(tileMap).forEach(function(k) {
+    var el = document.getElementById('bew-tile-' + k);
+    if (el) el.classList.toggle('tile-active', tileMap[k] === filter);
   });
   renderBewTickets(filter);
 }
 
 function updateBewStats() {
-  document.getElementById('bew-count-offen').textContent  = DEMO_TICKETS.filter(t => t.status === 'offen').length;
-  document.getElementById('bew-count-inprog').textContent = DEMO_TICKETS.filter(t => t.status === 'inbearbeitung').length;
-  document.getElementById('bew-count-done').textContent   = DEMO_TICKETS.filter(t => t.status === 'erledigt').length;
+  document.getElementById('bew-count-offen').textContent  = DEMO_TICKETS.filter(function(t){ return t.status === 'offen'; }).length;
+  document.getElementById('bew-count-inprog').textContent = DEMO_TICKETS.filter(function(t){ return t.status === 'inbearbeitung'; }).length;
+  document.getElementById('bew-count-done').textContent   = DEMO_TICKETS.filter(function(t){ return t.status === 'erledigt'; }).length;
 }
 
 function renderBewTickets(filter) {
@@ -1042,69 +1062,83 @@ function renderBewTickets(filter) {
   var tickets = filter === 'alle' ? DEMO_TICKETS : DEMO_TICKETS.filter(function(t){ return t.status === filter; });
   if (!tickets.length) {
     var empty = document.createElement('p');
-    empty.style.color = 'var(--ink-soft)';
-    empty.style.padding = '.8rem 0';
+    empty.style.cssText = 'color:var(--ink-soft);padding:.8rem 0';
     empty.textContent = 'Keine Tickets in dieser Kategorie.';
     list.appendChild(empty);
     return;
   }
+  var prioColors = { niedrig:'var(--ok)', mittel:'var(--warn)', hoch:'var(--bad)', notfall:'#7c0000' };
+  var tlIcons = { created:'\ud83d\udd50', assigned:'\ud83d\udc77', done:'\u2705' };
+
   tickets.forEach(function(t) {
     var statusLabel = t.status === 'offen' ? 'Offen' : t.status === 'inbearbeitung' ? 'In Bearbeitung' : 'Erledigt';
     var statusClass = t.status === 'offen' ? 'badge-open' : t.status === 'inbearbeitung' ? 'badge-inprog' : 'badge-done';
-    var prioColors = { niedrig:'var(--ok)', mittel:'var(--warn)', hoch:'var(--bad)', notfall:'#7c0000' };
+
     var div = document.createElement('div');
     div.className = 'item';
+    div.style.cssText = 'flex-direction:column;align-items:stretch;gap:.5rem';
 
-    var top = document.createElement('div');
-    top.style.cssText = 'display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem;flex-wrap:wrap';
-
-    var left = document.createElement('div');
+    // --- Kopfzeile ---
+    var head = document.createElement('div');
+    head.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:.35rem';
 
     var idBadge = document.createElement('code');
-    idBadge.style.cssText = 'font-size:.78rem;font-weight:700;color:var(--primary);letter-spacing:.08em;margin-right:.4rem';
+    idBadge.style.cssText = 'font-size:.78rem;font-weight:700;color:var(--primary);letter-spacing:.08em';
     idBadge.textContent = t.id;
-    left.appendChild(idBadge);
+    head.appendChild(idBadge);
 
-    var catSpan = document.createElement('span');
-    catSpan.style.cssText = 'font-weight:700;font-size:.97rem';
-    catSpan.textContent = t.cat + ' \u2013 ' + t.bereich;
-    left.appendChild(catSpan);
+    var prioMark = document.createElement('span');
+    prioMark.style.cssText = 'display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:' + (prioColors[t.prio]||'#999') + ';flex-shrink:0';
+    head.appendChild(prioMark);
 
-    var meta = document.createElement('div');
-    meta.className = 'item-meta';
-    meta.style.marginTop = '.25rem';
-
-    var pioMark = document.createElement('span');
-    pioMark.style.cssText = 'display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:' + (prioColors[t.prio]||'#999') + ';margin-right:.3rem;vertical-align:middle';
-    meta.appendChild(pioMark);
-
-    var dateText = document.createTextNode('Gemeldet: ' + t.date + ' \u00b7 ');
-    meta.appendChild(dateText);
+    var title = document.createElement('span');
+    title.style.cssText = 'font-weight:700;font-size:.97rem;flex:1';
+    title.textContent = t.cat + ' \u2013 ' + t.bereich;
+    head.appendChild(title);
 
     var badge = document.createElement('span');
     badge.className = 'badge ' + statusClass;
     badge.textContent = statusLabel;
-    meta.appendChild(badge);
+    head.appendChild(badge);
 
-    if (t.assignee) {
-      var atag = document.createElement('span');
-      atag.className = 'ma-tag';
-      atag.textContent = t.assignee;
-      atag.style.marginLeft = '.5rem';
-      meta.appendChild(atag);
-    }
+    div.appendChild(head);
 
-    left.appendChild(meta);
-
+    // --- Beschreibung ---
     if (t.desc) {
       var descEl = document.createElement('p');
-      descEl.style.cssText = 'margin:.3rem 0 0;font-size:.87rem;color:var(--ink-soft)';
+      descEl.style.cssText = 'margin:0;font-size:.87rem;color:var(--ink-soft)';
       descEl.textContent = t.desc;
-      left.appendChild(descEl);
+      div.appendChild(descEl);
     }
 
-    top.appendChild(left);
-    div.appendChild(top);
+    // --- Timeline ---
+    if (t.timeline && t.timeline.length) {
+      var tl = document.createElement('div');
+      tl.style.cssText = 'border-left:2px solid var(--line);margin-left:.4rem;padding-left:.8rem;display:flex;flex-direction:column;gap:.3rem;margin-top:.2rem';
+      t.timeline.forEach(function(step) {
+        var row = document.createElement('div');
+        row.style.cssText = 'display:flex;align-items:baseline;gap:.4rem;font-size:.82rem';
+
+        var icon = document.createElement('span');
+        icon.textContent = tlIcons[step.type] || '\u2022';
+        icon.style.cssText = 'flex-shrink:0;font-size:.85rem';
+        row.appendChild(icon);
+
+        var lbl = document.createElement('span');
+        lbl.style.fontWeight = '600';
+        lbl.textContent = step.label;
+        row.appendChild(lbl);
+
+        var ts = document.createElement('span');
+        ts.style.cssText = 'color:var(--ink-soft);margin-left:.2rem';
+        ts.textContent = step.ts;
+        row.appendChild(ts);
+
+        tl.appendChild(row);
+      });
+      div.appendChild(tl);
+    }
+
     list.appendChild(div);
   });
 }
@@ -1154,7 +1188,9 @@ function submitBewMeldung(e) {
   var newId = 'QT-' + newNum;
   var today = new Date();
   var dateStr = ('0'+today.getDate()).slice(-2)+'.'+('0'+(today.getMonth()+1)).slice(-2)+'.'+today.getFullYear();
-  DEMO_TICKETS.push({ id:newId, cat:selectedCategory||'Sonstiges', bereich:bereich, prio:prio, status:'offen', date:dateStr, assignee:null, desc:desc });
+  DEMO_TICKETS.push({ id:newId, cat:selectedCategory||'Sonstiges', bereich:bereich, prio:prio, status:'offen', date:dateStr, assignee:null, desc:desc,
+    timeline:[ { ts:dateStr + ', ' + ('0'+today.getHours()).slice(-2) + ':' + ('0'+today.getMinutes()).slice(-2), label:'Meldung eingegangen', type:'created' } ]
+  });
   document.getElementById('status-key').textContent = newId;
   document.getElementById('bew-step2').style.display = 'none';
   document.getElementById('bew-step3').style.display = '';
