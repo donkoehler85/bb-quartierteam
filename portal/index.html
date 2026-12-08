@@ -1037,7 +1037,7 @@ function loginBewohner(e) {
   document.getElementById('bew-login').style.display = 'none';
   document.getElementById('bewohner-bereich').style.display = '';
   document.getElementById('breadcrumb-role').textContent = 'Bewohner';
-  renderBewTickets('alle');
+  bewTicketFilter('offen');
   updateBewStats();
 }
 
