@@ -276,24 +276,19 @@ textarea{resize:vertical;min-height:5rem}
     <div id="bew-login" class="login-wrap">
       <div class="login-card">
         <span class="login-role-badge role-bewohner">Bewohner</span>
-        <h2>Schaden oder Mangel melden</h2>
-        <p class="sub">Melden Sie sich mit Ihrer Wohnungs-ID und PIN an. Diese erhalten Sie von Ihrer Hausverwaltung.</p>
+        <h2>Bewohner-Zugang</h2>
+        <p class="sub">Melden Sie sich mit dem Zugangscode Ihrer Hausverwaltung an. Alle Bewohner des Hauses nutzen denselben Code.</p>
         <form onsubmit="loginBewohner(event)" novalidate>
           <div class="form-group">
-            <label for="bew-wohnungs-id">Wohnungs-ID</label>
-            <input type="text" id="bew-wohnungs-id" required autocomplete="username" placeholder="z.B. MST12-WG04">
-          </div>
-          <div class="form-group">
-            <label for="bew-pin">PIN</label>
-            <input type="password" id="bew-pin" required autocomplete="current-password" placeholder="4–6-stellige PIN">
+            <label for="bew-pin">Bewohner-Zugangscode</label>
+            <input type="password" id="bew-pin" required autocomplete="current-password" placeholder="Zugangscode eingeben">
           </div>
           <div id="bew-login-err" class="alert alert-bad" style="display:none"></div>
           <button type="submit" class="btn" style="width:100%;margin-top:.5rem">Anmelden</button>
         </form>
-        <p style="font-size:.82rem;color:var(--ink-soft);margin-top:1rem">PIN vergessen? Wenden Sie sich an Ihre Hausverwaltung.</p>
+        <p style="font-size:.82rem;color:var(--ink-soft);margin-top:1rem">Zugangscode nicht bekannt? Wenden Sie sich an Ihre Hausverwaltung.</p>
         <div class="alert alert-info" style="margin-top:1rem;font-size:.82rem">
-          <strong>Demo-Zugänge:</strong><br>
-          Wohnungs-ID: <code>MST12-WG04</code> · PIN: <code>1234</code>
+          <strong>Demo-Zugang:</strong> Zugangscode <code>bewohner</code>
         </div>
       </div>
     </div>
@@ -302,27 +297,64 @@ textarea{resize:vertical;min-height:5rem}
     <div id="bewohner-bereich" style="display:none">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;margin-bottom:1.5rem">
         <div>
-          <h2 style="font-size:1.3rem;font-weight:700;color:var(--primary)" id="bew-greeting">Mein Bereich</h2>
-          <p style="font-size:.88rem;color:var(--ink-soft)" id="bew-subline">Musterstraße 12, Wohnung 04</p>
+          <h2 style="font-size:1.3rem;font-weight:700;color:var(--primary)">Mein Haus &ndash; Ticket-&Uuml;bersicht</h2>
+          <p style="font-size:.88rem;color:var(--ink-soft)" id="bew-subline">Musterstra&szlig;e 12</p>
         </div>
-        <button class="btn ghost sm" onclick="logoutBewohner()">Abmelden</button>
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+          <button class="btn sm" onclick="showBewMeldung()">+ Neue Meldung</button>
+          <button class="btn ghost sm" onclick="logoutBewohner()">Abmelden</button>
+        </div>
       </div>
 
-      <!-- SCHRITT-STEUERUNG -->
-      <div id="bewohner-meldung" style="max-width:46rem">
+      <!-- TICKET-ÜBERSICHT -->
+      <div id="bew-uebersicht">
+        <!-- Stat-Zeile -->
+        <div class="dash-grid" style="margin-bottom:1.2rem">
+          <div class="stat-card">
+            <div class="num" id="bew-count-offen" style="color:var(--bad)">0</div>
+            <div class="lbl">Offen</div>
+          </div>
+          <div class="stat-card">
+            <div class="num" id="bew-count-inprog" style="color:var(--warn)">0</div>
+            <div class="lbl">In Bearbeitung</div>
+          </div>
+          <div class="stat-card">
+            <div class="num" id="bew-count-done" style="color:var(--ok)">0</div>
+            <div class="lbl">Erledigt</div>
+          </div>
+        </div>
+
+        <!-- Filter-Tabs -->
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.8rem">
+          <button class="btn sm" id="bew-ftab-alle"     onclick="bewTicketFilter('alle')">Alle</button>
+          <button class="btn sm ghost" id="bew-ftab-offen"    onclick="bewTicketFilter('offen')">Offen</button>
+          <button class="btn sm ghost" id="bew-ftab-inprog"   onclick="bewTicketFilter('inbearbeitung')">In Bearbeitung</button>
+          <button class="btn sm ghost" id="bew-ftab-erledigt" onclick="bewTicketFilter('erledigt')">Erledigt</button>
+        </div>
+
+        <div id="bew-ticket-list" class="item-list"></div>
+      </div>
+
+      <!-- NEUE MELDUNG -->
+      <div id="bewohner-meldung" style="display:none;max-width:46rem">
+        <div style="display:flex;align-items:center;gap:.8rem;margin-bottom:1rem">
+          <button class="btn ghost sm" onclick="hideBewMeldung()">&larr; Zur&uuml;ck zur &Uuml;bersicht</button>
+          <span style="font-weight:700;color:var(--primary)">Neue Meldung aufgeben</span>
+        </div>
+
         <div class="step-nav" id="step-nav" aria-label="Fortschritt">
-          <div class="step active" id="s1"><span class="step-num" aria-label="Schritt 1">1</span>Kategorie</div>
+          <div class="step active" id="s1"><span class="step-num">1</span>Kategorie</div>
           <div class="step-sep"></div>
-          <div class="step" id="s2"><span class="step-num" aria-label="Schritt 2">2</span>Details</div>
+          <div class="step" id="s2"><span class="step-num">2</span>Details</div>
           <div class="step-sep"></div>
-          <div class="step" id="s3"><span class="step-num" aria-label="Schritt 3">3</span>Absenden</div>
+          <div class="step" id="s3"><span class="step-num">3</span>Absenden</div>
         </div>
 
         <!-- Schritt 1: Kategorie -->
         <div id="bew-step1">
           <div class="card">
-            <div class="card-title">Mangel oder Schaden melden</div>
-            <p style="color:var(--ink-soft);font-size:.93rem;margin-bottom:1.2rem">Wählen Sie die Kategorie – das Objekt/Haus wird automatisch erkannt.</p>
+            <div class="card-title">Kategorie w&auml;hlen</div>
+            <p style="color:var(--ink-soft);font-size:.93rem;margin-bottom:1.2rem">W&auml;hlen Sie die Kategorie &ndash; das Objekt wird automatisch erkannt.</p>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.8rem">
               <button class="cat-btn" onclick="selectCat('Reinigung')" style="background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);padding:1rem;text-align:left;cursor:pointer;transition:border-color .18s">
                 <div style="font-size:1.5rem;margin-bottom:.4rem">🧹</div>
@@ -409,7 +441,7 @@ textarea{resize:vertical;min-height:5rem}
                 <div class="photo-preview" id="bew-preview"></div>
               </div>
               <div style="display:flex;gap:.8rem;margin-top:.5rem;flex-wrap:wrap">
-                <button type="button" class="btn ghost" onclick="bewBack()">← Zurück</button>
+                <button type="button" class="btn ghost" onclick="bewBack()">&larr; Zur&uuml;ck</button>
                 <button type="submit" class="btn">Meldung absenden</button>
               </div>
             </form>
@@ -419,54 +451,19 @@ textarea{resize:vertical;min-height:5rem}
         <!-- Schritt 3: Bestätigung -->
         <div id="bew-step3" style="display:none">
           <div class="card" style="text-align:center;padding:2.5rem 1.5rem">
-            <div style="font-size:3rem;margin-bottom:.8rem">✅</div>
+            <div style="font-size:3rem;margin-bottom:.8rem">&#x2705;</div>
             <h2 style="font-size:1.4rem;font-weight:700;color:var(--ok);margin-bottom:.5rem">Meldung erfolgreich eingereicht!</h2>
             <p style="color:var(--ink-soft);margin-bottom:1.5rem">Ihr Anliegen wurde aufgenommen und wird zeitnah bearbeitet.</p>
             <div class="alert alert-info" style="text-align:left;max-width:24rem;margin:0 auto 1.5rem">
-              <strong>Ihr Statusschlüssel:</strong><br>
-              <code id="status-key" style="font-size:1.1rem;letter-spacing:.1em;font-weight:700;color:var(--primary)">QT-XXXX-XXXX</code>
-              <br><small style="color:var(--ink-soft)">Speichern Sie diesen Schlüssel, um den Status Ihrer Meldung abzurufen.</small>
+              <strong>Ihre Ticket-Kennung:</strong><br>
+              <code id="status-key" style="font-size:1.2rem;letter-spacing:.12em;font-weight:700;color:var(--primary)">QT-XXXX-XXXX</code>
+              <br><small style="color:var(--ink-soft)">Das Ticket erscheint jetzt in der &Uuml;bersicht aller Bewohner.</small>
             </div>
-            <button class="btn" onclick="resetBewForm()">Neue Meldung</button>
+            <button class="btn" onclick="hideBewMeldung()">&larr; Zur&uuml;ck zur &Uuml;bersicht</button>
           </div>
         </div>
       </div>
 
-      <!-- OFFENE MÄNGEL + STATUSABFRAGE -->
-      <div style="max-width:46rem;margin-top:2rem">
-        <div class="card" style="margin-bottom:1rem">
-          <div class="card-title">Status eigener Meldung abfragen</div>
-          <div style="display:flex;gap:.6rem">
-            <input type="text" id="status-input" placeholder="Statusschlüssel z.B. QT-1234-ABCD" style="flex:1">
-            <button class="btn" onclick="queryStatus()">Suchen</button>
-          </div>
-          <div id="status-result" style="margin-top:.8rem"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">Aktuell offene Mängel im Haus <span style="font-size:.8rem;font-weight:400;color:var(--ink-soft)">(anonyme Übersicht)</span></div>
-          <div class="item-list" id="public-issues">
-            <div class="item">
-              <div>
-                <div style="font-weight:700">Reinigung · Treppenhaus OG 1</div>
-                <div class="item-meta">Gemeldet: 04.12.2026 · <span class="badge badge-open">Offen</span></div>
-              </div>
-            </div>
-            <div class="item">
-              <div>
-                <div style="font-weight:700">Beleuchtung · Eingangsbereich</div>
-                <div class="item-meta">Gemeldet: 02.12.2026 · <span class="badge badge-inprog">In Bearbeitung</span></div>
-              </div>
-            </div>
-            <div class="item">
-              <div>
-                <div style="font-weight:700">Außenanlage · Hof</div>
-                <div class="item-meta">Erledigt: 29.11.2026 · <span class="badge badge-done">Erledigt</span></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -873,10 +870,7 @@ const DEMO_USERS = [
   { email:'neu-admin@demo.de',   pw:'TempAdmin1', role:'admin', name:'Peter Meier', mustChangePw:true },
 ];
 
-const DEMO_BEWOHNER = [
-  { id:'MST12-WG04', pin:'1234', name:'Wohnung 04', objekt:'Musterstra\u00dfe 12' },
-  { id:'MST12-WG07', pin:'5678', name:'Wohnung 07', objekt:'Musterstra\u00dfe 12' },
-];
+const DEMO_BEWOHNER = { code:'bewohner', objekt:'Musterstra\u00dfe 12' };
 
 const DEMO_TASKS = [
   { id:1, title:'Hauseingang s\u00e4ubern', type:'routine', prio:'mittel', status:'offen', due:'Heute', objekt:'Musterstra\u00dfe 12' },
@@ -995,35 +989,141 @@ function goHome() {
 // =====================================================================
 function loginBewohner(e) {
   e.preventDefault();
-  const id = document.getElementById('bew-wohnungs-id').value.trim().toUpperCase();
-  const pin = document.getElementById('bew-pin').value.trim();
+  const code = document.getElementById('bew-pin').value.trim().toLowerCase();
   const err = document.getElementById('bew-login-err');
-  const user = DEMO_BEWOHNER.find(u => u.id === id && u.pin === pin);
-  if (!user) {
-    err.textContent = 'Wohnungs-ID oder PIN ung\u00fcltig.';
+  if (code !== DEMO_BEWOHNER.code) {
+    err.textContent = 'Zugangscode ung\u00fcltig.';
     err.style.display = '';
     return;
   }
   err.style.display = 'none';
-  bewSession = user;
+  bewSession = true;
   document.getElementById('bew-login').style.display = 'none';
   document.getElementById('bewohner-bereich').style.display = '';
-  document.getElementById('bew-greeting').textContent = 'Hallo, ' + user.name;
-  document.getElementById('bew-subline').textContent = user.objekt + ' \u00b7 ' + user.name;
-  document.getElementById('breadcrumb-role').textContent = 'Bewohner \u2013 ' + user.name;
+  document.getElementById('breadcrumb-role').textContent = 'Bewohner';
+  renderBewTickets('alle');
+  updateBewStats();
 }
 
 function logoutBewohner() {
   bewSession = null;
   document.getElementById('bewohner-bereich').style.display = 'none';
   document.getElementById('bew-login').style.display = '';
-  document.getElementById('bew-wohnungs-id').value = '';
   document.getElementById('bew-pin').value = '';
+  hideBewMeldung();
+}
+
+var bewActiveFilter = 'alle';
+
+function bewTicketFilter(filter) {
+  bewActiveFilter = filter;
+  ['alle','offen','inprog','erledigt'].forEach(function(k) {
+    var id = 'bew-ftab-' + k;
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.className = 'btn sm' + (
+      (k === 'alle' && filter === 'alle') ||
+      (k === 'offen' && filter === 'offen') ||
+      (k === 'inprog' && filter === 'inbearbeitung') ||
+      (k === 'erledigt' && filter === 'erledigt') ? '' : ' ghost');
+  });
+  renderBewTickets(filter);
+}
+
+function updateBewStats() {
+  document.getElementById('bew-count-offen').textContent  = DEMO_TICKETS.filter(t => t.status === 'offen').length;
+  document.getElementById('bew-count-inprog').textContent = DEMO_TICKETS.filter(t => t.status === 'inbearbeitung').length;
+  document.getElementById('bew-count-done').textContent   = DEMO_TICKETS.filter(t => t.status === 'erledigt').length;
+}
+
+function renderBewTickets(filter) {
+  var list = document.getElementById('bew-ticket-list');
+  list.innerHTML = '';
+  var tickets = filter === 'alle' ? DEMO_TICKETS : DEMO_TICKETS.filter(function(t){ return t.status === filter; });
+  if (!tickets.length) {
+    var empty = document.createElement('p');
+    empty.style.color = 'var(--ink-soft)';
+    empty.style.padding = '.8rem 0';
+    empty.textContent = 'Keine Tickets in dieser Kategorie.';
+    list.appendChild(empty);
+    return;
+  }
+  tickets.forEach(function(t) {
+    var statusLabel = t.status === 'offen' ? 'Offen' : t.status === 'inbearbeitung' ? 'In Bearbeitung' : 'Erledigt';
+    var statusClass = t.status === 'offen' ? 'badge-open' : t.status === 'inbearbeitung' ? 'badge-inprog' : 'badge-done';
+    var prioColors = { niedrig:'var(--ok)', mittel:'var(--warn)', hoch:'var(--bad)', notfall:'#7c0000' };
+    var div = document.createElement('div');
+    div.className = 'item';
+
+    var top = document.createElement('div');
+    top.style.cssText = 'display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem;flex-wrap:wrap';
+
+    var left = document.createElement('div');
+
+    var idBadge = document.createElement('code');
+    idBadge.style.cssText = 'font-size:.78rem;font-weight:700;color:var(--primary);letter-spacing:.08em;margin-right:.4rem';
+    idBadge.textContent = t.id;
+    left.appendChild(idBadge);
+
+    var catSpan = document.createElement('span');
+    catSpan.style.cssText = 'font-weight:700;font-size:.97rem';
+    catSpan.textContent = t.cat + ' \u2013 ' + t.bereich;
+    left.appendChild(catSpan);
+
+    var meta = document.createElement('div');
+    meta.className = 'item-meta';
+    meta.style.marginTop = '.25rem';
+
+    var pioMark = document.createElement('span');
+    pioMark.style.cssText = 'display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:' + (prioColors[t.prio]||'#999') + ';margin-right:.3rem;vertical-align:middle';
+    meta.appendChild(pioMark);
+
+    var dateText = document.createTextNode('Gemeldet: ' + t.date + ' \u00b7 ');
+    meta.appendChild(dateText);
+
+    var badge = document.createElement('span');
+    badge.className = 'badge ' + statusClass;
+    badge.textContent = statusLabel;
+    meta.appendChild(badge);
+
+    if (t.assignee) {
+      var atag = document.createElement('span');
+      atag.className = 'ma-tag';
+      atag.textContent = t.assignee;
+      atag.style.marginLeft = '.5rem';
+      meta.appendChild(atag);
+    }
+
+    left.appendChild(meta);
+
+    if (t.desc) {
+      var descEl = document.createElement('p');
+      descEl.style.cssText = 'margin:.3rem 0 0;font-size:.87rem;color:var(--ink-soft)';
+      descEl.textContent = t.desc;
+      left.appendChild(descEl);
+    }
+
+    top.appendChild(left);
+    div.appendChild(top);
+    list.appendChild(div);
+  });
+}
+
+function showBewMeldung() {
+  document.getElementById('bew-uebersicht').style.display = 'none';
+  document.getElementById('bewohner-meldung').style.display = '';
   resetBewForm();
 }
 
+function hideBewMeldung() {
+  document.getElementById('bewohner-meldung').style.display = 'none';
+  document.getElementById('bew-uebersicht').style.display = '';
+  bewTicketFilter(bewActiveFilter);
+  updateBewStats();
+}
+
 // =====================================================================
-// BEWOHNER
+// BEWOHNER MELDUNG STEPS
 // =====================================================================
 function selectCat(cat) {
   selectedCategory = cat;
@@ -1045,12 +1145,15 @@ function bewBack() {
 
 function submitBewMeldung(e) {
   e.preventDefault();
-  const bereich = document.getElementById('b-bereich').value;
-  const prio = document.getElementById('b-prio').value;
-  const desc = document.getElementById('b-desc').value.trim();
+  var bereich = document.getElementById('b-bereich').value;
+  var prio = document.getElementById('b-prio').value;
+  var desc = document.getElementById('b-desc').value.trim();
   if (!bereich || !prio || !desc) { alert('Bitte alle Pflichtfelder ausf\u00fcllen.'); return; }
-  const key = 'QT-' + Math.floor(1000+Math.random()*9000) + '-' + Math.random().toString(36).substring(2,6).toUpperCase();
-  document.getElementById('status-key').textContent = key;
+  var newId = 'QT-' + (1006 + DEMO_TICKETS.length);
+  var today = new Date();
+  var dateStr = ('0'+today.getDate()).slice(-2) + '.' + ('0'+(today.getMonth()+1)).slice(-2) + '.' + today.getFullYear();
+  DEMO_TICKETS.push({ id:newId, cat:selectedCategory, bereich:bereich, prio:prio, status:'offen', date:dateStr, assignee:null, desc:desc });
+  document.getElementById('status-key').textContent = newId;
   document.getElementById('bew-step2').style.display = 'none';
   document.getElementById('bew-step3').style.display = '';
   document.getElementById('s2').className = 'step done';
@@ -1064,20 +1167,9 @@ function resetBewForm() {
   document.getElementById('s2').className = 'step';
   document.getElementById('s3').className = 'step';
   if (document.getElementById('bew-form')) document.getElementById('bew-form').reset();
-  document.getElementById('bew-preview').innerHTML = '';
+  if (document.getElementById('bew-preview')) document.getElementById('bew-preview').innerHTML = '';
   selectedCategory = '';
   document.querySelectorAll('.cat-btn').forEach(b => b.style.borderColor = 'var(--line)');
-}
-
-function queryStatus() {
-  const key = document.getElementById('status-input').value.trim();
-  const el = document.getElementById('status-result');
-  if (!key) { el.innerHTML = ''; return; }
-  if (key.startsWith('QT-')) {
-    el.innerHTML = '<div class="alert alert-ok"><strong>'+key+'</strong> \u2013 Status: <span class="badge badge-inprog">In Bearbeitung</span> \u00b7 Zugewiesen: Lukas Mayer \u00b7 Zuletzt aktualisiert: heute</div>';
-  } else {
-    el.innerHTML = '<div class="alert alert-bad">Kein Eintrag zu diesem Schl\u00fcssel gefunden.</div>';
-  }
 }
 
 // =====================================================================
