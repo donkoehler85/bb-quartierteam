@@ -758,10 +758,16 @@ textarea{resize:vertical;min-height:5rem}
       <!-- Mitarbeiter-Tab -->
       <div id="vt-mitarbeiter" style="display:none">
         <div class="card">
-          <div class="card-title">Mitarbeiter &amp; Arbeitszeitkonten</div>
-          <div class="item-list" id="vw-ma-list">
-            <!-- wird per JS befüllt -->
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;margin-bottom:1rem">
+            <div class="card-title" style="margin:0">Mitarbeiter &amp; Arbeitszeitkonten</div>
+            <select id="vw-ma-monat" style="font-size:.88rem;padding:.35rem .7rem;border:1.5px solid var(--line);border-radius:var(--radius)" onchange="renderVwMa()">
+              <option value="2026-12">Dezember 2026</option>
+              <option value="2026-11">November 2026</option>
+              <option value="2026-10">Oktober 2026</option>
+              <option value="2026-09">September 2026</option>
+            </select>
           </div>
+          <div id="vw-ma-list"></div>
         </div>
       </div>
 
@@ -887,6 +893,64 @@ const DEMO_TICKETS = [
   { id:'QT-1004', cat:'Au\u00dfenanlage', bereich:'Hof', prio:'niedrig', status:'erledigt', date:'29.11.2026', assignee:'Lukas Mayer', desc:'Laub liegt herum.', proof:true },
   { id:'QT-1005', cat:'Haustechnik', bereich:'Keller', prio:'notfall', status:'offen', date:'05.12.2026', assignee:null, desc:'Wasserrohr tropft.' },
 ];
+
+const DEMO_MA_DATA = {
+  'Lukas Mayer': {
+    '2026-12': { soll:160, ist:161.3, konto:'+1:20', ampel:'ok',
+      aktivitaeten:[
+        { datum:'04.12.2026', aufgabe:'Treppenhaus reinigen', dauer:32, ticket:null },
+        { datum:'04.12.2026', aufgabe:'Eingangsbereich reinigen', dauer:18, ticket:null },
+        { datum:'03.12.2026', aufgabe:'Beleuchtung Eingang prüfen', dauer:25, ticket:'QT-1002' },
+        { datum:'02.12.2026', aufgabe:'Hof kehren', dauer:40, ticket:null },
+        { datum:'01.12.2026', aufgabe:'Mülltonne Bereich bereinigen', dauer:20, ticket:null },
+      ]},
+    '2026-11': { soll:160, ist:155.0, konto:'-5:00', ampel:'warn',
+      aktivitaeten:[
+        { datum:'29.11.2026', aufgabe:'Außenanlage Hof', dauer:35, ticket:'QT-1004' },
+        { datum:'27.11.2026', aufgabe:'Treppenhaus reinigen', dauer:30, ticket:null },
+        { datum:'25.11.2026', aufgabe:'Eingangsbereich reinigen', dauer:15, ticket:null },
+        { datum:'20.11.2026', aufgabe:'Hof kehren', dauer:45, ticket:null },
+        { datum:'15.11.2026', aufgabe:'Haustechnik Kontrolle', dauer:60, ticket:null },
+      ]},
+    '2026-10': { soll:160, ist:163.5, konto:'+3:30', ampel:'ok',
+      aktivitaeten:[
+        { datum:'31.10.2026', aufgabe:'Treppenhaus reinigen', dauer:32, ticket:null },
+        { datum:'28.10.2026', aufgabe:'Reparatur Türschloss', dauer:90, ticket:'QT-0998' },
+        { datum:'20.10.2026', aufgabe:'Hof kehren', dauer:40, ticket:null },
+        { datum:'10.10.2026', aufgabe:'Eingangsbereich reinigen', dauer:18, ticket:null },
+      ]},
+    '2026-09': { soll:160, ist:160.0, konto:'0:00', ampel:'ok',
+      aktivitaeten:[
+        { datum:'30.09.2026', aufgabe:'Treppenhaus reinigen', dauer:30, ticket:null },
+        { datum:'25.09.2026', aufgabe:'Hof kehren', dauer:35, ticket:null },
+        { datum:'15.09.2026', aufgabe:'Eingangsbereich reinigen', dauer:20, ticket:null },
+      ]},
+  },
+  'Petra Huber': {
+    '2026-12': { soll:80, ist:76.5, konto:'-3:30', ampel:'warn',
+      aktivitaeten:[
+        { datum:'04.12.2026', aufgabe:'Treppenhaus OG 1 reinigen', dauer:35, ticket:null },
+        { datum:'02.12.2026', aufgabe:'Eingangsbereich reinigen', dauer:15, ticket:null },
+        { datum:'01.12.2026', aufgabe:'Mülltonne Bereich', dauer:22, ticket:null },
+      ]},
+    '2026-11': { soll:80, ist:82.0, konto:'+2:00', ampel:'ok',
+      aktivitaeten:[
+        { datum:'28.11.2026', aufgabe:'Treppenhaus reinigen', dauer:30, ticket:null },
+        { datum:'20.11.2026', aufgabe:'Außenanlage', dauer:40, ticket:null },
+        { datum:'10.11.2026', aufgabe:'Hof kehren', dauer:35, ticket:null },
+      ]},
+    '2026-10': { soll:80, ist:78.0, konto:'-2:00', ampel:'warn',
+      aktivitaeten:[
+        { datum:'30.10.2026', aufgabe:'Treppenhaus reinigen', dauer:30, ticket:null },
+        { datum:'15.10.2026', aufgabe:'Eingangsbereich', dauer:18, ticket:null },
+      ]},
+    '2026-09': { soll:80, ist:80.0, konto:'0:00', ampel:'ok',
+      aktivitaeten:[
+        { datum:'29.09.2026', aufgabe:'Treppenhaus reinigen', dauer:30, ticket:null },
+        { datum:'15.09.2026', aufgabe:'Hof kehren', dauer:35, ticket:null },
+      ]},
+  },
+};
 
 const DEMO_MA_TIMES = [
   { name:'Lukas Mayer', soll:160, ist:161.3, konto:'+1:20', ampel:'ok' },
@@ -1482,23 +1546,80 @@ function renderVwTickets() {
 // VERWALTUNG MITARBEITER
 // =====================================================================
 function renderVwMa() {
-  document.getElementById('vw-ma-list').innerHTML = DEMO_MA_TIMES.map(ma=>{
-    const pct = Math.min(100,(ma.ist/ma.soll)*100).toFixed(1);
-    const barClass = ma.ampel==='ok'?'ok':ma.ampel==='warn'?'warn':'bad';
-    return `
-    <div class="item">
-      <div style="width:100%">
-        <div style="font-weight:700;margin-bottom:.3rem">${ma.name}</div>
-        <div style="font-size:.85rem;color:var(--ink-soft);margin-bottom:.4rem">
-          Ist: <strong>${ma.ist.toFixed(1)} h</strong> / Soll: <strong>${ma.soll} h</strong> \u00b7 Konto:
-          <strong style="color:${ma.ampel==='ok'?'var(--ok)':ma.ampel==='warn'?'var(--warn)':'var(--bad)'}">${ma.konto} h</strong>
-        </div>
-        <div class="time-bar-wrap">
-          <div class="time-bar ${barClass}" style="width:${pct}%"></div>
-        </div>
-      </div>
-    </div>
-  `}).join('');
+  var monat = (document.getElementById('vw-ma-monat')||{}).value || '2026-12';
+  var container = document.getElementById('vw-ma-list');
+  container.innerHTML = '';
+
+  DEMO_MA_TIMES.forEach(function(ma) {
+    var data = (DEMO_MA_DATA[ma.name] || {})[monat] || { soll: ma.soll, ist: ma.ist, konto: ma.konto, ampel: ma.ampel, aktivitaeten: [] };
+    var pct = Math.min(100, (data.ist / data.soll) * 100).toFixed(1);
+    var barClass = data.ampel === 'ok' ? 'ok' : data.ampel === 'warn' ? 'warn' : 'bad';
+    var kontoColor = data.ampel === 'ok' ? 'var(--ok)' : data.ampel === 'warn' ? 'var(--warn)' : 'var(--bad)';
+    var totalMin = data.aktivitaeten.reduce(function(s, a){ return s + a.dauer; }, 0);
+
+    var wrap = document.createElement('div');
+    wrap.style.cssText = 'border:1px solid var(--line);border-radius:var(--radius);margin-bottom:1rem;overflow:hidden';
+
+    // Header-Zeile
+    var header = document.createElement('div');
+    header.style.cssText = 'padding:1rem 1.2rem;background:#fff;cursor:pointer;user-select:none';
+    header.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">'
+      + '<div style="font-weight:700;font-size:1rem">' + ma.name + '</div>'
+      + '<span style="font-size:.8rem;color:var(--ink-soft);background:var(--surface);padding:.2rem .6rem;border-radius:999px">'
+      + data.aktivitaeten.length + ' Aktivit\u00e4ten &middot; ' + totalMin + ' min gesamt</span>'
+      + '</div>'
+      + '<div style="font-size:.88rem;color:var(--ink-soft);margin-top:.4rem">'
+      + 'Ist: <strong>' + data.ist.toFixed(1) + ' h</strong> &nbsp;/&nbsp; Soll: <strong>' + data.soll + ' h</strong>'
+      + ' &nbsp;&middot;&nbsp; Konto: <strong style="color:' + kontoColor + '">' + data.konto + ' h</strong>'
+      + '</div>'
+      + '<div class="time-bar-wrap" style="margin-top:.5rem">'
+      + '<div class="time-bar ' + barClass + '" style="width:' + pct + '%"></div>'
+      + '</div>'
+      + '<div style="font-size:.78rem;color:var(--primary);margin-top:.5rem;text-align:right">\u25bc Aktivit\u00e4ten anzeigen</div>';
+
+    // Aktivit\u00e4ten-Liste (anfangs ausgeblendet)
+    var akList = document.createElement('div');
+    akList.style.cssText = 'display:none;border-top:1px solid var(--line);background:var(--surface)';
+
+    if (data.aktivitaeten.length === 0) {
+      akList.innerHTML = '<p style="padding:.8rem 1.2rem;color:var(--ink-soft);font-size:.88rem">Keine Aktivit\u00e4ten in diesem Monat.</p>';
+    } else {
+      var table = '<table style="width:100%;border-collapse:collapse;font-size:.86rem">'
+        + '<thead><tr style="border-bottom:1px solid var(--line);text-align:left">'
+        + '<th style="padding:.5rem 1.2rem;color:var(--ink-soft);font-weight:700;text-transform:uppercase;font-size:.75rem;letter-spacing:.05em">Datum</th>'
+        + '<th style="padding:.5rem .6rem;color:var(--ink-soft);font-weight:700;text-transform:uppercase;font-size:.75rem;letter-spacing:.05em">Aufgabe</th>'
+        + '<th style="padding:.5rem .6rem;color:var(--ink-soft);font-weight:700;text-transform:uppercase;font-size:.75rem;letter-spacing:.05em">Ticket</th>'
+        + '<th style="padding:.5rem 1.2rem;color:var(--ink-soft);font-weight:700;text-transform:uppercase;font-size:.75rem;letter-spacing:.05em;text-align:right">Zeit</th>'
+        + '</tr></thead><tbody>';
+      data.aktivitaeten.forEach(function(a) {
+        table += '<tr style="border-bottom:1px solid var(--line)">'
+          + '<td style="padding:.5rem 1.2rem;white-space:nowrap;color:var(--ink-soft)">' + a.datum + '</td>'
+          + '<td style="padding:.5rem .6rem;font-weight:500">' + a.aufgabe + '</td>'
+          + '<td style="padding:.5rem .6rem">' + (a.ticket ? '<span class="ma-tag">&#128203; ' + a.ticket + '</span>' : '<span style="color:var(--ink-soft)">\u2013</span>') + '</td>'
+          + '<td style="padding:.5rem 1.2rem;text-align:right;white-space:nowrap"><strong>' + a.dauer + ' min</strong></td>'
+          + '</tr>';
+      });
+      table += '<tr style="background:#fff">'
+        + '<td colspan="3" style="padding:.6rem 1.2rem;font-weight:700;font-size:.88rem">Gesamt</td>'
+        + '<td style="padding:.6rem 1.2rem;text-align:right;font-weight:700">' + totalMin + ' min</td>'
+        + '</tr></tbody></table>';
+      akList.innerHTML = table;
+    }
+
+    // Toggle
+    var open = false;
+    header.addEventListener('click', function() {
+      open = !open;
+      akList.style.display = open ? '' : 'none';
+      var toggle = header.querySelector('div:last-child');
+      if (toggle) toggle.textContent = open ? '\u25b2 Aktivit\u00e4ten ausblenden' : '\u25bc Aktivit\u00e4ten anzeigen';
+    });
+
+    wrap.appendChild(header);
+    wrap.appendChild(akList);
+    container.appendChild(wrap);
+  });
 }
 
 // =====================================================================
