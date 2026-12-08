@@ -194,15 +194,28 @@ textarea{resize:vertical;min-height:5rem}
 .stat-tile.tile-active.tile-offen{border-color:var(--bad);box-shadow:0 4px 12px rgba(179,38,30,.15)}
 .stat-tile.tile-active.tile-inprog{border-color:var(--warn);box-shadow:0 4px 12px rgba(154,91,0,.15)}
 .stat-tile.tile-active.tile-done{border-color:var(--ok);box-shadow:0 4px 12px rgba(20,121,74,.15)}
-/* Ticket-Timeline (Bewohner) */
-.tl-wrap{border-left:2px solid var(--line);margin:0.6rem 0 0 0.1rem;padding-left:0.9rem;display:flex;flex-direction:column;gap:0.35rem}
-.tl-row{display:grid;grid-template-columns:auto 1fr;gap:0 0.5rem;align-items:baseline;font-size:.82rem;line-height:1.4}
-.tl-dot{width:.5rem;height:.5rem;border-radius:50%;background:var(--line);flex-shrink:0;margin-top:.3rem;border:1.5px solid var(--ink-soft)}
-.tl-dot.tl-created{background:var(--accent);border-color:var(--secondary)}
-.tl-dot.tl-assigned{background:var(--warn-soft);border-color:var(--warn)}
-.tl-dot.tl-done{background:var(--ok-soft);border-color:var(--ok)}
-.tl-label{font-weight:600;color:var(--ink)}
-.tl-ts{color:var(--ink-soft);font-size:.79rem}
+/* Ticket-Karten (Bewohner) */
+.tk-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:.6rem}
+.tk-card.tk-hoch{border-left:4px solid var(--bad)}
+.tk-card.tk-notfall{border-left:4px solid #7c0000}
+.tk-head{background:var(--surface);border-bottom:1px solid var(--line);padding:.45rem 1rem;display:flex;align-items:center;gap:.6rem}
+.tk-id{font-size:.72rem;font-weight:700;letter-spacing:.09em;color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tk-head-sep{flex:1}
+.tk-body{padding:.85rem 1rem}
+.tk-title{font-size:1rem;font-weight:700;color:var(--ink);margin-bottom:.45rem;line-height:1.3}
+.tk-meta{display:flex;flex-wrap:wrap;gap:.3rem .9rem;font-size:.79rem;color:var(--ink-soft);margin-bottom:.55rem;padding-bottom:.55rem;border-bottom:1px solid var(--line)}
+.tk-meta-item{display:flex;align-items:center;gap:.25rem}
+.tk-meta-dot{width:.38rem;height:.38rem;border-radius:50%;flex-shrink:0}
+.tk-desc{font-size:.87rem;color:var(--ink);line-height:1.5;margin-bottom:.6rem}
+.tk-tl{padding-top:.5rem;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:.3rem}
+.tk-tl-row{display:grid;grid-template-columns:.5rem 1fr;gap:0 .6rem;align-items:start;font-size:.8rem;line-height:1.4}
+.tk-tl-dot{width:.5rem;height:.5rem;border-radius:50%;margin-top:.3rem;border:1.5px solid currentColor;flex-shrink:0}
+.tk-tl-dot.tl-created{color:var(--secondary)}
+.tk-tl-dot.tl-assigned{color:var(--warn)}
+.tk-tl-dot.tl-done{color:var(--ok)}
+.tk-tl-lbl{font-weight:600;color:var(--ink)}
+.tk-tl-ts{color:var(--ink-soft);font-size:.77rem}
+/* Ticket-Karten (Bewohner) END */
 .ma-tag{display:inline-flex;align-items:center;gap:.25rem;background:#e0e7ff;color:#3730a3;border-radius:999px;font-size:.75rem;font-weight:700;padding:.15rem .55rem;margin-left:.4rem}
 
 /* ---- Password change notice ---- */
@@ -1096,100 +1109,111 @@ function renderBewTickets(filter) {
   tickets.forEach(function(t) {
     var statusLabel = t.status === 'offen' ? 'Offen' : t.status === 'inbearbeitung' ? 'In Bearbeitung' : 'Erledigt';
     var statusClass = t.status === 'offen' ? 'badge-open' : t.status === 'inbearbeitung' ? 'badge-inprog' : 'badge-done';
-    var leftBorder = t.prio === 'notfall' || t.prio === 'hoch' ? 'border-left:4px solid ' + prioColor[t.prio] + ';' : '';
 
-    var div = document.createElement('div');
-    div.className = 'item';
-    div.style.cssText = 'flex-direction:column;align-items:stretch;gap:0;padding:1rem 1.2rem;' + leftBorder;
+    // Karte
+    var card = document.createElement('div');
+    card.className = 'tk-card' + (t.prio === 'hoch' ? ' tk-hoch' : t.prio === 'notfall' ? ' tk-notfall' : '');
 
-    // Kopfzeile: ID + Titel + Status-Badge
+    // Kopf-Leiste: ID links, Status rechts
     var head = document.createElement('div');
-    head.style.cssText = 'display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.35rem';
+    head.className = 'tk-head';
 
     var idEl = document.createElement('span');
-    idEl.style.cssText = 'font-size:.75rem;font-weight:700;color:var(--ink-soft);letter-spacing:.07em;font-variant-numeric:tabular-nums;white-space:nowrap';
+    idEl.className = 'tk-id';
     idEl.textContent = t.id;
     head.appendChild(idEl);
 
     var sep = document.createElement('span');
-    sep.style.cssText = 'color:var(--line);font-size:.9rem';
-    sep.textContent = '|';
+    sep.className = 'tk-head-sep';
     head.appendChild(sep);
-
-    var title = document.createElement('span');
-    title.style.cssText = 'font-weight:700;font-size:.97rem;color:var(--ink);flex:1;min-width:0';
-    title.textContent = t.cat + ' \u2013 ' + t.bereich;
-    head.appendChild(title);
 
     var badge = document.createElement('span');
     badge.className = 'badge ' + statusClass;
     badge.textContent = statusLabel;
     head.appendChild(badge);
 
-    div.appendChild(head);
+    card.appendChild(head);
 
-    // Meta-Zeile: Dringlichkeit + Meldedatum
+    // Body
+    var body = document.createElement('div');
+    body.className = 'tk-body';
+
+    // Titel
+    var title = document.createElement('div');
+    title.className = 'tk-title';
+    title.textContent = t.cat + ' \u2013 ' + t.bereich;
+    body.appendChild(title);
+
+    // Meta-Zeile
     var meta = document.createElement('div');
-    meta.style.cssText = 'font-size:.8rem;color:var(--ink-soft);margin-bottom:.5rem;display:flex;gap:1rem;flex-wrap:wrap';
+    meta.className = 'tk-meta';
 
-    var prioEl = document.createElement('span');
-    prioEl.style.cssText = 'font-weight:600;color:' + (prioColor[t.prio] || 'var(--ink-soft)');
-    prioEl.textContent = 'Dringlichkeit: ' + (prioLabel[t.prio] || t.prio);
-    meta.appendChild(prioEl);
-
-    var dateEl = document.createElement('span');
-    dateEl.textContent = 'Gemeldet: ' + t.date;
-    meta.appendChild(dateEl);
-
-    if (t.werktage !== undefined) {
-      var wtEl = document.createElement('span');
-      var wtColor = t.status === 'erledigt' ? 'var(--ok)' : t.werktage >= 5 ? 'var(--bad)' : t.werktage >= 3 ? 'var(--warn)' : 'var(--ink-soft)';
-      wtEl.style.cssText = 'font-weight:600;color:' + wtColor;
-      var wtSuffix = t.status === 'erledigt' ? ' Werktag' + (t.werktage === 1 ? '' : 'e') + ' Bearbeitungszeit'
-                   : ' Werktag' + (t.werktage === 1 ? '' : 'e') + ' offen';
-      wtEl.textContent = t.werktage + wtSuffix;
-      meta.appendChild(wtEl);
+    function metaItem(dotColor, text) {
+      var item = document.createElement('span');
+      item.className = 'tk-meta-item';
+      var dot = document.createElement('span');
+      dot.className = 'tk-meta-dot';
+      dot.style.background = dotColor;
+      item.appendChild(dot);
+      var txt = document.createElement('span');
+      txt.textContent = text;
+      item.appendChild(txt);
+      return item;
     }
 
-    div.appendChild(meta);
+    meta.appendChild(metaItem(prioColor[t.prio] || '#999', 'Priorit\u00e4t: ' + (prioLabel[t.prio] || t.prio)));
+    meta.appendChild(metaItem('var(--accent)', 'Gemeldet: ' + t.date));
+
+    if (t.werktage !== undefined) {
+      var wtColor = t.status === 'erledigt' ? 'var(--ok)' : t.werktage >= 5 ? 'var(--bad)' : t.werktage >= 3 ? 'var(--warn)' : 'var(--accent)';
+      var wtText = t.werktage + ' Werktag' + (t.werktage === 1 ? '' : 'e') + (t.status === 'erledigt' ? ' Bearbeitungszeit' : ' offen');
+      var wtItem = metaItem(wtColor, wtText);
+      wtItem.querySelector('.tk-meta-item, span') && (wtItem.lastChild.style.fontWeight = '600');
+      wtItem.lastChild.style.color = wtColor;
+      meta.appendChild(wtItem);
+    }
+
+    body.appendChild(meta);
 
     // Beschreibung
     if (t.desc) {
-      var descEl = document.createElement('p');
-      descEl.style.cssText = 'font-size:.88rem;color:var(--ink);margin-bottom:.6rem;line-height:1.45';
-      descEl.textContent = t.desc;
-      div.appendChild(descEl);
+      var desc = document.createElement('p');
+      desc.className = 'tk-desc';
+      desc.textContent = t.desc;
+      body.appendChild(desc);
     }
 
     // Timeline
     if (t.timeline && t.timeline.length) {
-      var tlWrap = document.createElement('div');
-      tlWrap.className = 'tl-wrap';
+      var tl = document.createElement('div');
+      tl.className = 'tk-tl';
       t.timeline.forEach(function(step) {
         var row = document.createElement('div');
-        row.className = 'tl-row';
+        row.className = 'tk-tl-row';
 
         var dot = document.createElement('span');
-        dot.className = 'tl-dot tl-' + step.type;
+        dot.className = 'tk-tl-dot tl-' + step.type;
         row.appendChild(dot);
 
-        var text = document.createElement('span');
+        var right = document.createElement('span');
         var lbl = document.createElement('span');
-        lbl.className = 'tl-label';
+        lbl.className = 'tk-tl-lbl';
         lbl.textContent = step.label;
-        text.appendChild(lbl);
+        right.appendChild(lbl);
+        right.appendChild(document.createTextNode(' '));
         var ts = document.createElement('span');
-        ts.className = 'tl-ts';
-        ts.textContent = ' \u00b7 ' + step.ts;
-        text.appendChild(ts);
-        row.appendChild(text);
+        ts.className = 'tk-tl-ts';
+        ts.textContent = step.ts;
+        right.appendChild(ts);
+        row.appendChild(right);
 
-        tlWrap.appendChild(row);
+        tl.appendChild(row);
       });
-      div.appendChild(tlWrap);
+      body.appendChild(tl);
     }
 
-    list.appendChild(div);
+    card.appendChild(body);
+    list.appendChild(card);
   });
 }
 
