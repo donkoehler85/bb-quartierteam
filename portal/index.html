@@ -900,25 +900,30 @@ const DEMO_TASKS = [
 
 const DEMO_TICKETS = [
   { id:'QT-1001', cat:'Reinigung', bereich:'Treppenhaus OG 1', prio:'mittel', status:'offen', date:'04.12.2026', assignee:null, desc:'Schmutz auf den Stufen.',
+    werktage:4,
     timeline:[
       { ts:'04.12.2026, 09:14', label:'Meldung eingegangen', type:'created' },
     ]},
   { id:'QT-1002', cat:'Beleuchtung', bereich:'Eingangsbereich', prio:'hoch', status:'inbearbeitung', date:'02.12.2026', assignee:'Lukas Mayer', desc:'Licht funktioniert nicht.',
+    werktage:5,
     timeline:[
       { ts:'02.12.2026, 11:30', label:'Meldung eingegangen', type:'created' },
       { ts:'03.12.2026, 08:05', label:'Von Mitarbeiter \u00fcbernommen', type:'assigned' },
     ]},
   { id:'QT-1003', cat:'Reparaturanfrage', bereich:'Keller', prio:'hoch', status:'offen', date:'01.12.2026', assignee:null, desc:'T\u00fcrschloss klemmt.',
+    werktage:5,
     timeline:[
       { ts:'01.12.2026, 14:22', label:'Meldung eingegangen', type:'created' },
     ]},
   { id:'QT-1004', cat:'Au\u00dfenanlage', bereich:'Hof', prio:'niedrig', status:'erledigt', date:'29.11.2026', assignee:'Lukas Mayer', desc:'Laub liegt herum.', proof:true,
+    werktage:1,
     timeline:[
       { ts:'29.11.2026, 10:00', label:'Meldung eingegangen', type:'created' },
       { ts:'29.11.2026, 13:15', label:'Von Mitarbeiter \u00fcbernommen', type:'assigned' },
       { ts:'29.11.2026, 15:40', label:'Erledigt \u2013 Fotodokumentation hochgeladen', type:'done' },
     ]},
   { id:'QT-1005', cat:'Haustechnik', bereich:'Keller', prio:'notfall', status:'offen', date:'05.12.2026', assignee:null, desc:'Wasserrohr tropft.',
+    werktage:3,
     timeline:[
       { ts:'05.12.2026, 07:48', label:'Meldung eingegangen', type:'created' },
     ]},
@@ -1136,6 +1141,16 @@ function renderBewTickets(filter) {
     dateEl.textContent = 'Gemeldet: ' + t.date;
     meta.appendChild(dateEl);
 
+    if (t.werktage !== undefined) {
+      var wtEl = document.createElement('span');
+      var wtColor = t.status === 'erledigt' ? 'var(--ok)' : t.werktage >= 5 ? 'var(--bad)' : t.werktage >= 3 ? 'var(--warn)' : 'var(--ink-soft)';
+      wtEl.style.cssText = 'font-weight:600;color:' + wtColor;
+      var wtSuffix = t.status === 'erledigt' ? ' Werktag' + (t.werktage === 1 ? '' : 'e') + ' Bearbeitungszeit'
+                   : ' Werktag' + (t.werktage === 1 ? '' : 'e') + ' offen';
+      wtEl.textContent = t.werktage + wtSuffix;
+      meta.appendChild(wtEl);
+    }
+
     div.appendChild(meta);
 
     // Beschreibung
@@ -1223,7 +1238,7 @@ function submitBewMeldung(e) {
   var newId = 'QT-' + newNum;
   var today = new Date();
   var dateStr = ('0'+today.getDate()).slice(-2)+'.'+('0'+(today.getMonth()+1)).slice(-2)+'.'+today.getFullYear();
-  DEMO_TICKETS.push({ id:newId, cat:selectedCategory||'Sonstiges', bereich:bereich, prio:prio, status:'offen', date:dateStr, assignee:null, desc:desc,
+  DEMO_TICKETS.push({ id:newId, cat:selectedCategory||'Sonstiges', bereich:bereich, prio:prio, status:'offen', date:dateStr, assignee:null, desc:desc, werktage:0,
     timeline:[ { ts:dateStr + ', ' + ('0'+today.getHours()).slice(-2) + ':' + ('0'+today.getMinutes()).slice(-2), label:'Meldung eingegangen', type:'created' } ]
   });
   document.getElementById('status-key').textContent = newId;
