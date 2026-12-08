@@ -185,6 +185,24 @@ textarea{resize:vertical;min-height:5rem}
 .stat-tile{cursor:pointer;text-align:left;border:2px solid transparent;transition:border-color .18s,box-shadow .18s}
 .stat-tile:hover{border-color:var(--primary);box-shadow:0 4px 12px rgba(18,41,74,.1)}
 .stat-tile.tile-active{border-color:var(--primary);box-shadow:0 4px 12px rgba(18,41,74,.15)}
+.stat-tile.tile-offen{border-top:4px solid var(--bad)}
+.stat-tile.tile-offen .num{color:var(--bad)}
+.stat-tile.tile-inprog{border-top:4px solid var(--warn)}
+.stat-tile.tile-inprog .num{color:var(--warn)}
+.stat-tile.tile-done{border-top:4px solid var(--ok)}
+.stat-tile.tile-done .num{color:var(--ok)}
+.stat-tile.tile-active.tile-offen{border-color:var(--bad);box-shadow:0 4px 12px rgba(179,38,30,.15)}
+.stat-tile.tile-active.tile-inprog{border-color:var(--warn);box-shadow:0 4px 12px rgba(154,91,0,.15)}
+.stat-tile.tile-active.tile-done{border-color:var(--ok);box-shadow:0 4px 12px rgba(20,121,74,.15)}
+/* Ticket-Timeline (Bewohner) */
+.tl-wrap{border-left:2px solid var(--line);margin:0.6rem 0 0 0.1rem;padding-left:0.9rem;display:flex;flex-direction:column;gap:0.35rem}
+.tl-row{display:grid;grid-template-columns:auto 1fr;gap:0 0.5rem;align-items:baseline;font-size:.82rem;line-height:1.4}
+.tl-dot{width:.5rem;height:.5rem;border-radius:50%;background:var(--line);flex-shrink:0;margin-top:.3rem;border:1.5px solid var(--ink-soft)}
+.tl-dot.tl-created{background:var(--accent);border-color:var(--secondary)}
+.tl-dot.tl-assigned{background:var(--warn-soft);border-color:var(--warn)}
+.tl-dot.tl-done{background:var(--ok-soft);border-color:var(--ok)}
+.tl-label{font-weight:600;color:var(--ink)}
+.tl-ts{color:var(--ink-soft);font-size:.79rem}
 .ma-tag{display:inline-flex;align-items:center;gap:.25rem;background:#e0e7ff;color:#3730a3;border-radius:999px;font-size:.75rem;font-weight:700;padding:.15rem .55rem;margin-left:.4rem}
 
 /* ---- Password change notice ---- */
@@ -310,16 +328,16 @@ textarea{resize:vertical;min-height:5rem}
       <div id="bew-uebersicht">
         <!-- Stat-Kacheln (klickbar) -->
         <div class="dash-grid" style="margin-bottom:1.2rem">
-          <div class="stat-tile" id="bew-tile-offen" onclick="bewTicketFilter('offen')" tabindex="0" role="button">
-            <div class="num" id="bew-count-offen" style="color:var(--bad)">0</div>
+          <div class="stat-tile stat-card tile-offen" id="bew-tile-offen" onclick="bewTicketFilter('offen')" tabindex="0" role="button">
+            <div class="num" id="bew-count-offen">0</div>
             <div class="lbl">Offen</div>
           </div>
-          <div class="stat-tile" id="bew-tile-inprog" onclick="bewTicketFilter('inbearbeitung')" tabindex="0" role="button">
-            <div class="num" id="bew-count-inprog" style="color:var(--warn)">0</div>
+          <div class="stat-tile stat-card tile-inprog" id="bew-tile-inprog" onclick="bewTicketFilter('inbearbeitung')" tabindex="0" role="button">
+            <div class="num" id="bew-count-inprog">0</div>
             <div class="lbl">In Bearbeitung</div>
           </div>
-          <div class="stat-tile" id="bew-tile-done" onclick="bewTicketFilter('erledigt')" tabindex="0" role="button">
-            <div class="num" id="bew-count-done" style="color:var(--ok)">0</div>
+          <div class="stat-tile stat-card tile-done" id="bew-tile-done" onclick="bewTicketFilter('erledigt')" tabindex="0" role="button">
+            <div class="num" id="bew-count-done">0</div>
             <div class="lbl">Erledigt</div>
           </div>
         </div>
@@ -1067,32 +1085,34 @@ function renderBewTickets(filter) {
     list.appendChild(empty);
     return;
   }
-  var prioColors = { niedrig:'var(--ok)', mittel:'var(--warn)', hoch:'var(--bad)', notfall:'#7c0000' };
-  var tlIcons = { created:'\ud83d\udd50', assigned:'\ud83d\udc77', done:'\u2705' };
+  var prioLabel = { niedrig:'Niedrig', mittel:'Mittel', hoch:'Hoch', notfall:'Notfall' };
+  var prioColor = { niedrig:'var(--ok)', mittel:'var(--warn)', hoch:'var(--bad)', notfall:'#7c0000' };
 
   tickets.forEach(function(t) {
     var statusLabel = t.status === 'offen' ? 'Offen' : t.status === 'inbearbeitung' ? 'In Bearbeitung' : 'Erledigt';
     var statusClass = t.status === 'offen' ? 'badge-open' : t.status === 'inbearbeitung' ? 'badge-inprog' : 'badge-done';
+    var leftBorder = t.prio === 'notfall' || t.prio === 'hoch' ? 'border-left:4px solid ' + prioColor[t.prio] + ';' : '';
 
     var div = document.createElement('div');
     div.className = 'item';
-    div.style.cssText = 'flex-direction:column;align-items:stretch;gap:.5rem';
+    div.style.cssText = 'flex-direction:column;align-items:stretch;gap:0;padding:1rem 1.2rem;' + leftBorder;
 
-    // --- Kopfzeile ---
+    // Kopfzeile: ID + Titel + Status-Badge
     var head = document.createElement('div');
-    head.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:.35rem';
+    head.style.cssText = 'display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.35rem';
 
-    var idBadge = document.createElement('code');
-    idBadge.style.cssText = 'font-size:.78rem;font-weight:700;color:var(--primary);letter-spacing:.08em';
-    idBadge.textContent = t.id;
-    head.appendChild(idBadge);
+    var idEl = document.createElement('span');
+    idEl.style.cssText = 'font-size:.75rem;font-weight:700;color:var(--ink-soft);letter-spacing:.07em;font-variant-numeric:tabular-nums;white-space:nowrap';
+    idEl.textContent = t.id;
+    head.appendChild(idEl);
 
-    var prioMark = document.createElement('span');
-    prioMark.style.cssText = 'display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:' + (prioColors[t.prio]||'#999') + ';flex-shrink:0';
-    head.appendChild(prioMark);
+    var sep = document.createElement('span');
+    sep.style.cssText = 'color:var(--line);font-size:.9rem';
+    sep.textContent = '|';
+    head.appendChild(sep);
 
     var title = document.createElement('span');
-    title.style.cssText = 'font-weight:700;font-size:.97rem;flex:1';
+    title.style.cssText = 'font-weight:700;font-size:.97rem;color:var(--ink);flex:1;min-width:0';
     title.textContent = t.cat + ' \u2013 ' + t.bereich;
     head.appendChild(title);
 
@@ -1103,40 +1123,55 @@ function renderBewTickets(filter) {
 
     div.appendChild(head);
 
-    // --- Beschreibung ---
+    // Meta-Zeile: Dringlichkeit + Meldedatum
+    var meta = document.createElement('div');
+    meta.style.cssText = 'font-size:.8rem;color:var(--ink-soft);margin-bottom:.5rem;display:flex;gap:1rem;flex-wrap:wrap';
+
+    var prioEl = document.createElement('span');
+    prioEl.style.cssText = 'font-weight:600;color:' + (prioColor[t.prio] || 'var(--ink-soft)');
+    prioEl.textContent = 'Dringlichkeit: ' + (prioLabel[t.prio] || t.prio);
+    meta.appendChild(prioEl);
+
+    var dateEl = document.createElement('span');
+    dateEl.textContent = 'Gemeldet: ' + t.date;
+    meta.appendChild(dateEl);
+
+    div.appendChild(meta);
+
+    // Beschreibung
     if (t.desc) {
       var descEl = document.createElement('p');
-      descEl.style.cssText = 'margin:0;font-size:.87rem;color:var(--ink-soft)';
+      descEl.style.cssText = 'font-size:.88rem;color:var(--ink);margin-bottom:.6rem;line-height:1.45';
       descEl.textContent = t.desc;
       div.appendChild(descEl);
     }
 
-    // --- Timeline ---
+    // Timeline
     if (t.timeline && t.timeline.length) {
-      var tl = document.createElement('div');
-      tl.style.cssText = 'border-left:2px solid var(--line);margin-left:.4rem;padding-left:.8rem;display:flex;flex-direction:column;gap:.3rem;margin-top:.2rem';
+      var tlWrap = document.createElement('div');
+      tlWrap.className = 'tl-wrap';
       t.timeline.forEach(function(step) {
         var row = document.createElement('div');
-        row.style.cssText = 'display:flex;align-items:baseline;gap:.4rem;font-size:.82rem';
+        row.className = 'tl-row';
 
-        var icon = document.createElement('span');
-        icon.textContent = tlIcons[step.type] || '\u2022';
-        icon.style.cssText = 'flex-shrink:0;font-size:.85rem';
-        row.appendChild(icon);
+        var dot = document.createElement('span');
+        dot.className = 'tl-dot tl-' + step.type;
+        row.appendChild(dot);
 
+        var text = document.createElement('span');
         var lbl = document.createElement('span');
-        lbl.style.fontWeight = '600';
+        lbl.className = 'tl-label';
         lbl.textContent = step.label;
-        row.appendChild(lbl);
-
+        text.appendChild(lbl);
         var ts = document.createElement('span');
-        ts.style.cssText = 'color:var(--ink-soft);margin-left:.2rem';
-        ts.textContent = step.ts;
-        row.appendChild(ts);
+        ts.className = 'tl-ts';
+        ts.textContent = ' \u00b7 ' + step.ts;
+        text.appendChild(ts);
+        row.appendChild(text);
 
-        tl.appendChild(row);
+        tlWrap.appendChild(row);
       });
-      div.appendChild(tl);
+      div.appendChild(tlWrap);
     }
 
     list.appendChild(div);
