@@ -536,28 +536,29 @@ textarea{resize:vertical;min-height:5rem}
 
       <!-- Stat-Tiles -->
       <div class="dash-grid">
-        <div class="stat-card">
+        <button class="stat-card stat-tile" onclick="maTileFilter('offen')" id="ma-tile-offen">
           <div class="num" id="ma-open-count">3</div>
           <div class="lbl">Offene Aufgaben</div>
-        </div>
-        <div class="stat-card">
+        </button>
+        <button class="stat-card stat-tile" onclick="maTileFilter('erledigt')" id="ma-tile-erledigt">
           <div class="num" id="ma-done-today">2</div>
           <div class="lbl">Heute erledigt</div>
-        </div>
-        <div class="stat-card">
+        </button>
+        <button class="stat-card stat-tile" onclick="maTileZeitkonto()" id="ma-tile-zeit">
           <div class="num" id="ma-zeit-konto" style="color:var(--ok)">+1:20</div>
           <div class="lbl">Zeitkonto (Std)</div>
-        </div>
+        </button>
       </div>
 
       <!-- Aufgabenliste -->
       <div class="card" style="margin-bottom:1.5rem">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem;flex-wrap:wrap;gap:.5rem">
-          <div class="card-title" style="margin:0">Meine Aufgaben</div>
-          <select style="font-size:.85rem;padding:.35rem .6rem;border:1px solid var(--line);border-radius:4px" onchange="filterTasks(this.value)">
+          <div class="card-title" style="margin:0" id="ma-task-list-title">Meine Aufgaben</div>
+          <select id="ma-filter-select" style="font-size:.85rem;padding:.35rem .6rem;border:1px solid var(--line);border-radius:4px" onchange="filterTasks(this.value)">
             <option value="alle">Alle Aufgaben</option>
             <option value="offen" selected>Nur Offene</option>
             <option value="heute">Heute fällig</option>
+            <option value="erledigt">Erledigt</option>
           </select>
         </div>
         <div class="item-list" id="ma-task-list">
@@ -1144,6 +1145,40 @@ function buildTaskActions(t) {
 }
 
 function filterTasks(val) { renderMaTasks(val); }
+
+function maTileFilter(filter) {
+  // Tile-Highlighting
+  ['ma-tile-offen','ma-tile-erledigt','ma-tile-zeit'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) el.classList.remove('tile-active');
+  });
+  var tileId = filter === 'offen' ? 'ma-tile-offen' : 'ma-tile-erledigt';
+  var el = document.getElementById(tileId);
+  if (el) el.classList.add('tile-active');
+  // Select aktualisieren
+  var sel = document.getElementById('ma-filter-select');
+  if (sel) sel.value = filter;
+  // Titel
+  var titles = { offen: 'Offene Aufgaben', erledigt: 'Erledigte Aufgaben' };
+  var titleEl = document.getElementById('ma-task-list-title');
+  if (titleEl) titleEl.textContent = titles[filter] || 'Meine Aufgaben';
+  renderMaTasks(filter);
+  // Scroll zur Aufgabenliste
+  var card = document.getElementById('ma-task-list');
+  if (card) card.closest('.card').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function maTileZeitkonto() {
+  ['ma-tile-offen','ma-tile-erledigt'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) el.classList.remove('tile-active');
+  });
+  var el = document.getElementById('ma-tile-zeit');
+  if (el) el.classList.add('tile-active');
+  // Scroll zum Zeitkonto
+  var zk = document.getElementById('ma-zeitkonto-detail');
+  if (zk) zk.closest('.card').scrollIntoView({behavior:'smooth', block:'start'});
+}
 
 function openLeistung(id, name) {
   activeTaskId = id;
