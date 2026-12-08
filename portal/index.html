@@ -1118,7 +1118,7 @@ function showBewMeldung() {
 function hideBewMeldung() {
   document.getElementById('bewohner-meldung').style.display = 'none';
   document.getElementById('bew-uebersicht').style.display = '';
-  bewTicketFilter(bewActiveFilter);
+  bewTicketFilter('alle');
   updateBewStats();
 }
 
@@ -1149,15 +1149,19 @@ function submitBewMeldung(e) {
   var prio = document.getElementById('b-prio').value;
   var desc = document.getElementById('b-desc').value.trim();
   if (!bereich || !prio || !desc) { alert('Bitte alle Pflichtfelder ausf\u00fcllen.'); return; }
-  var newId = 'QT-' + (1006 + DEMO_TICKETS.length);
+  var newNum = 1006;
+  DEMO_TICKETS.forEach(function(t){ var n=parseInt(t.id.replace('QT-',''),10); if(n>=newNum) newNum=n+1; });
+  var newId = 'QT-' + newNum;
   var today = new Date();
-  var dateStr = ('0'+today.getDate()).slice(-2) + '.' + ('0'+(today.getMonth()+1)).slice(-2) + '.' + today.getFullYear();
-  DEMO_TICKETS.push({ id:newId, cat:selectedCategory, bereich:bereich, prio:prio, status:'offen', date:dateStr, assignee:null, desc:desc });
+  var dateStr = ('0'+today.getDate()).slice(-2)+'.'+('0'+(today.getMonth()+1)).slice(-2)+'.'+today.getFullYear();
+  DEMO_TICKETS.push({ id:newId, cat:selectedCategory||'Sonstiges', bereich:bereich, prio:prio, status:'offen', date:dateStr, assignee:null, desc:desc });
   document.getElementById('status-key').textContent = newId;
   document.getElementById('bew-step2').style.display = 'none';
   document.getElementById('bew-step3').style.display = '';
   document.getElementById('s2').className = 'step done';
   document.getElementById('s3').className = 'step done';
+  bewActiveFilter = 'alle';
+  updateBewStats();
 }
 
 function resetBewForm() {
