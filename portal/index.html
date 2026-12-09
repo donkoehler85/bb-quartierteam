@@ -275,21 +275,21 @@ textarea{resize:vertical;min-height:5rem}
       <p class="sub">Bitte wählen Sie Ihren Bereich, um sich anzumelden.</p>
       <div class="role-cards">
 
-        <button class="role-card" onclick="goToRole('bewohner')">
+        <button type="button" class="role-card" onclick="goToRole('bewohner')">
           <div class="rc-icon">🏠</div>
           <div class="rc-badge"><span class="login-role-badge role-bewohner">Bewohner</span></div>
           <div class="rc-title">Schaden melden</div>
           <div class="rc-desc">Mängel, Reparaturanfragen oder Reinigungsbedarf im Objekt melden und Status abfragen.</div>
         </button>
 
-        <button class="role-card" onclick="goToRole('mitarbeiter')">
+        <button type="button" class="role-card" onclick="goToRole('mitarbeiter')">
           <div class="rc-icon">🔧</div>
           <div class="rc-badge"><span class="login-role-badge role-mitarbeiter">Mitarbeiter</span></div>
           <div class="rc-title">Mitarbeiter-Login</div>
           <div class="rc-desc">Aufgaben einsehen, Leistungsnachweise erfassen und Arbeitszeitkonto verwalten.</div>
         </button>
 
-        <button class="role-card" onclick="goToRole('verwaltung')">
+        <button type="button" class="role-card" onclick="goToRole('verwaltung')">
           <div class="rc-icon">🏢</div>
           <div class="rc-badge"><span class="login-role-badge role-verwaltung">Verwaltung</span></div>
           <div class="rc-title">Verwaltungs-Login</div>
@@ -311,13 +311,13 @@ textarea{resize:vertical;min-height:5rem}
           <h2>Quartier wählen</h2>
           <p class="sub">Bitte wählen Sie zunächst Ihr Quartier.</p>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem">
-            <button class="role-card" onclick="bewSelectQuartier(1)" style="text-align:left">
+            <button type="button" class="role-card" onclick="bewSelectQuartier(1)" style="text-align:left">
               <div class="rc-icon">🏠</div>
               <div class="rc-title">Quartier 1 München</div>
               <div class="rc-desc">Maximilianstraße 69, München</div>
               <div style="margin-top:.6rem;font-size:.75rem;font-weight:700;color:var(--ink-soft)">Code: <code>bewohner-q1</code></div>
             </button>
-            <button class="role-card" onclick="bewSelectQuartier(2)" style="text-align:left">
+            <button type="button" class="role-card" onclick="bewSelectQuartier(2)" style="text-align:left">
               <div class="rc-icon">🏢</div>
               <div class="rc-title">Quartier 2 Heidelberg</div>
               <div class="rc-desc">Neuenheimer Landstraße 34, Heidelberg</div>
