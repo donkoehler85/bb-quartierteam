@@ -1706,23 +1706,18 @@ function renderMaZeitkonto() {
         + '<div class="item-meta">' + a.datum + ' &middot; ' + a.dauer + ' min &middot; Leistungsnachweis &#10003;</div></div></div>';
     }).join('');
   }
-  document.getElementById('ma-zeitkonto-detail').innerHTML = \`
-    <div style="display:flex;justify-content:space-between;font-size:.9rem;margin-bottom:.3rem">
-      <span>Ist: <strong>\${maData.ist.toFixed(1)} h</strong></span>
-      <span>Soll: <strong>\${maData.soll} h</strong></span>
-      <span>Konto: <strong style="color:\${kontoColor}">\${maData.konto} h</strong></span>
-    </div>
-    <div class="time-bar-wrap">
-      <div class="time-bar \${barClass}" style="width:\${pct.toFixed(1)}%"></div>
-    </div>
-    <p style="font-size:.82rem;color:var(--ink-soft);margin-top:.4rem">
-      Monat: Dezember 2026 &middot; Kappungsgrenze: &plusmn;10 h &middot; Ausgleichsfrist: Dez 2027
-    </p>
-    <div style="margin-top:1rem">
-      <strong style="font-size:.88rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em">Letzte Buchungen</strong>
-      <div class="item-list" style="margin-top:.5rem">\${aktHtml || '<p style="color:var(--ink-soft);font-size:.88rem">Keine Aktivitäten.</p>'}</div>
-    </div>
-  \`;
+  document.getElementById('ma-zeitkonto-detail').innerHTML =
+    '<div style="display:flex;justify-content:space-between;font-size:.9rem;margin-bottom:.3rem">'
+    + '<span>Ist: <strong>' + maData.ist.toFixed(1) + ' h</strong></span>'
+    + '<span>Soll: <strong>' + maData.soll + ' h</strong></span>'
+    + '<span>Konto: <strong style="color:' + kontoColor + '">' + maData.konto + ' h</strong></span>'
+    + '</div>'
+    + '<div class="time-bar-wrap"><div class="time-bar ' + barClass + '" style="width:' + pct.toFixed(1) + '%"></div></div>'
+    + '<p style="font-size:.82rem;color:var(--ink-soft);margin-top:.4rem">Monat: Dezember 2026 &middot; Kappungsgrenze: &plusmn;10 h &middot; Ausgleichsfrist: Dez 2027</p>'
+    + '<div style="margin-top:1rem">'
+    + '<strong style="font-size:.88rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em">Letzte Buchungen</strong>'
+    + '<div class="item-list" style="margin-top:.5rem">' + (aktHtml || '<p style="color:var(--ink-soft);font-size:.88rem">Keine Aktivitäten.</p>') + '</div>'
+    + '</div>';
 }
 
 // =====================================================================
