@@ -304,22 +304,43 @@ textarea{resize:vertical;min-height:5rem}
   <section id="panel-bewohner" class="panel" aria-label="Bereich Bewohner">
 
     <!-- BEWOHNER LOGIN -->
-    <div id="bew-login" class="login-wrap">
-      <div class="login-card">
-        <span class="login-role-badge role-bewohner">Bewohner</span>
-        <h2>Bewohner-Zugang</h2>
-        <p class="sub">Melden Sie sich mit dem Zugangscode Ihrer Hausverwaltung an. Alle Bewohner des Hauses nutzen denselben Code.</p>
-        <form onsubmit="loginBewohner(event)" novalidate>
-          <div class="form-group">
-            <label for="bew-pin">Bewohner-Zugangscode</label>
-            <input type="password" id="bew-pin" required autocomplete="current-password" placeholder="Zugangscode eingeben">
+    <div id="bew-login" style="max-width:36rem;margin:3rem auto 0">
+      <div id="bew-quartier-wahl">
+        <div class="login-card">
+          <span class="login-role-badge role-bewohner">Bewohner</span>
+          <h2>Quartier wählen</h2>
+          <p class="sub">Bitte wählen Sie zunächst Ihr Quartier.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem">
+            <button class="role-card" onclick="bewSelectQuartier(1)" style="text-align:left">
+              <div class="rc-icon">🏠</div>
+              <div class="rc-title">Quartier 1 München</div>
+              <div class="rc-desc">Maximilianstraße 69, München</div>
+              <div style="margin-top:.6rem;font-size:.75rem;font-weight:700;color:var(--ink-soft)">Code: <code>bewohner-q1</code></div>
+            </button>
+            <button class="role-card" onclick="bewSelectQuartier(2)" style="text-align:left">
+              <div class="rc-icon">🏢</div>
+              <div class="rc-title">Quartier 2 Heidelberg</div>
+              <div class="rc-desc">Neuenheimer Landstraße 34, Heidelberg</div>
+              <div style="margin-top:.6rem;font-size:.75rem;font-weight:700;color:var(--ink-soft)">Code: <code>bewohner-q2</code></div>
+            </button>
           </div>
-          <div id="bew-login-err" class="alert alert-bad" style="display:none"></div>
-          <button type="submit" class="btn" style="width:100%;margin-top:.5rem">Anmelden</button>
-        </form>
-        <p style="font-size:.82rem;color:var(--ink-soft);margin-top:1rem">Zugangscode nicht bekannt? Wenden Sie sich an Ihre Hausverwaltung.</p>
-        <div class="alert alert-info" style="margin-top:1rem;font-size:.82rem">
-          <strong>Demo-Zugang:</strong> Zugangscode <code>bewohner</code>
+        </div>
+      </div>
+      <div id="bew-pin-form" style="display:none">
+        <div class="login-card">
+          <span class="login-role-badge role-bewohner">Bewohner</span>
+          <h2 id="bew-login-title">Bewohner-Zugang</h2>
+          <p class="sub" id="bew-login-adresse"></p>
+          <form onsubmit="loginBewohner(event)" novalidate>
+            <div class="form-group">
+              <label for="bew-pin">Bewohner-Zugangscode</label>
+              <input type="password" id="bew-pin" required autocomplete="current-password" placeholder="Zugangscode eingeben">
+            </div>
+            <div id="bew-login-err" class="alert alert-bad" style="display:none"></div>
+            <button type="submit" class="btn" style="width:100%;margin-top:.5rem">Anmelden</button>
+          </form>
+          <button class="btn ghost sm" onclick="bewBackToQuartierWahl()" style="margin-top:.8rem;width:100%">← Quartier wechseln</button>
+          <div class="alert alert-info" id="bew-demo-hint" style="margin-top:1rem;font-size:.82rem"></div>
         </div>
       </div>
     </div>
@@ -522,8 +543,16 @@ textarea{resize:vertical;min-height:5rem}
         <p style="font-size:.82rem;color:var(--ink-soft);margin-top:1rem">Passwort vergessen? Wenden Sie sich an Ihren Administrator.</p>
         <div class="alert alert-info" style="margin-top:1rem;font-size:.82rem">
           <strong>Demo-Zugänge:</strong><br>
-          <code>mitarbeiter@demo.de</code> / <code>Start123</code><br>
-          <code>neu@demo.de</code> / <code>TempPass1</code> (PW-Wechsel)
+          <strong style="color:var(--ink-soft);font-size:.78rem">QUARTIER 1 MÜNCHEN</strong><br>
+          <code>lukas.mayer@demo.de</code> / <code>Start123</code><br>
+          <code>petra.huber@demo.de</code> / <code>Start456</code><br>
+          <br>
+          <strong style="color:var(--ink-soft);font-size:.78rem">QUARTIER 2 HEIDELBERG</strong><br>
+          <code>kai.berger@demo.de</code> / <code>Start789</code><br>
+          <code>sara.wolf@demo.de</code> / <code>StartABC</code><br>
+          <br>
+          <strong style="color:var(--ink-soft);font-size:.78rem">ERSTZUGANG (PW-WECHSEL)</strong><br>
+          <code>neu@demo.de</code> / <code>TempPass1</code>
         </div>
       </div>
     </div>
@@ -557,7 +586,7 @@ textarea{resize:vertical;min-height:5rem}
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;margin-bottom:1.5rem">
         <div>
           <h2 style="font-size:1.3rem;font-weight:700;color:var(--primary)" id="ma-greeting">Mein Bereich</h2>
-          <p style="font-size:.88rem;color:var(--ink-soft)" id="ma-subline">Objekt: Musterstraße 12</p>
+          <p style="font-size:.88rem;color:var(--ink-soft)" id="ma-subline">Objekt: wird gesetzt</p>
         </div>
         <button class="btn ghost sm" onclick="logoutMitarbeiter()">Abmelden</button>
       </div>
@@ -750,6 +779,14 @@ textarea{resize:vertical;min-height:5rem}
         </button>
       </div>
 
+      <!-- Quartier-Filter -->
+      <div style="display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-bottom:1rem;padding:.7rem 1rem;background:#fff;border:1px solid var(--line);border-radius:var(--radius)">
+        <strong style="font-size:.88rem;color:var(--ink-soft)">Quartier-Filter:</strong>
+        <button class="btn sm" id="vw-q-btn-alle" onclick="vwQuartierFilter(0,this)">Alle Quartiere</button>
+        <button class="btn sm ghost" id="vw-q-btn-1" onclick="vwQuartierFilter(1,this)">🏠 Q1 München</button>
+        <button class="btn sm ghost" id="vw-q-btn-2" onclick="vwQuartierFilter(2,this)">🏢 Q2 Heidelberg</button>
+      </div>
+
       <!-- Tabs innerhalb Verwaltung -->
       <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.2rem">
         <button class="btn sm active" id="vt-btn-meldungen" onclick="vwTab('meldungen',this)" style="background:var(--primary)">Alle Meldungen</button>
@@ -828,9 +865,9 @@ textarea{resize:vertical;min-height:5rem}
               <div class="form-group">
                 <label for="inv-objekt">Objekt(e) zuweisen</label>
                 <select id="inv-objekt">
-                  <option>Musterstraße 12, München</option>
-                  <option>Beispielweg 5, München</option>
-                  <option>Alle Objekte (Admin)</option>
+                  <option value="1">Quartier 1 – Maximilianstraße 69, München</option>
+                  <option value="2">Quartier 2 – Neuenheimer Landstraße 34, Heidelberg</option>
+                  <option value="0">Alle Quartiere (Admin)</option>
                 </select>
               </div>
             </div>
@@ -846,7 +883,7 @@ textarea{resize:vertical;min-height:5rem}
             <div class="item">
               <div>
                 <div style="font-weight:700">Lukas Mayer <span class="badge role-mitarbeiter" style="display:inline-flex">Mitarbeiter</span></div>
-                <div class="item-meta">lukas.mayer@quartierteam.de · Musterstraße 12 · Zuletzt aktiv: heute</div>
+                <div class="item-meta">lukas.mayer@demo.de · Q1 München · Zuletzt aktiv: heute</div>
               </div>
               <div class="item-actions">
                 <button class="btn ghost sm">Bearbeiten</button>
@@ -855,8 +892,38 @@ textarea{resize:vertical;min-height:5rem}
             </div>
             <div class="item">
               <div>
-                <div style="font-weight:700">Anna Schmidt <span class="badge role-verwaltung" style="display:inline-flex">Verwalter</span></div>
-                <div class="item-meta">anna.schmidt@beispiel.de · Alle Objekte · Zuletzt aktiv: gestern</div>
+                <div style="font-weight:700">Petra Huber <span class="badge role-mitarbeiter" style="display:inline-flex">Mitarbeiter</span></div>
+                <div class="item-meta">petra.huber@demo.de · Q1 München · Zuletzt aktiv: gestern</div>
+              </div>
+              <div class="item-actions">
+                <button class="btn ghost sm">Bearbeiten</button>
+                <button class="btn sm danger" onclick="deactivateUser(this,'Petra Huber')">Deaktivieren</button>
+              </div>
+            </div>
+            <div class="item">
+              <div>
+                <div style="font-weight:700">Kai Berger <span class="badge role-mitarbeiter" style="display:inline-flex">Mitarbeiter</span></div>
+                <div class="item-meta">kai.berger@demo.de · Q2 Heidelberg · Zuletzt aktiv: heute</div>
+              </div>
+              <div class="item-actions">
+                <button class="btn ghost sm">Bearbeiten</button>
+                <button class="btn sm danger" onclick="deactivateUser(this,'Kai Berger')">Deaktivieren</button>
+              </div>
+            </div>
+            <div class="item">
+              <div>
+                <div style="font-weight:700">Sara Wolf <span class="badge role-mitarbeiter" style="display:inline-flex">Mitarbeiter</span></div>
+                <div class="item-meta">sara.wolf@demo.de · Q2 Heidelberg · Zuletzt aktiv: heute</div>
+              </div>
+              <div class="item-actions">
+                <button class="btn ghost sm">Bearbeiten</button>
+                <button class="btn sm danger" onclick="deactivateUser(this,'Sara Wolf')">Deaktivieren</button>
+              </div>
+            </div>
+            <div class="item">
+              <div>
+                <div style="font-weight:700">Anna Schmidt <span class="badge role-verwaltung" style="display:inline-flex">Verwaltung</span></div>
+                <div class="item-meta">verwaltung@demo.de · Alle Quartiere · Zuletzt aktiv: heute</div>
               </div>
               <div class="item-actions">
                 <button class="btn ghost sm">Bearbeiten</button>
@@ -894,51 +961,77 @@ textarea{resize:vertical;min-height:5rem}
 // DEMO-DATEN
 // =====================================================================
 const DEMO_USERS = [
-  { email:'mitarbeiter@demo.de', pw:'Start123', role:'staff', name:'Lukas Mayer', mustChangePw:false },
-  { email:'petra@demo.de',       pw:'Start456', role:'staff', name:'Petra Huber', mustChangePw:false },
-  { email:'neu@demo.de',         pw:'TempPass1', role:'staff', name:'Tom Neumann', mustChangePw:true },
-  { email:'verwaltung@demo.de',  pw:'Admin123', role:'admin', name:'Anna Schmidt', mustChangePw:false },
-  { email:'neu-admin@demo.de',   pw:'TempAdmin1', role:'admin', name:'Peter Meier', mustChangePw:true },
+  { email:'lukas.mayer@demo.de', pw:'Start123', role:'staff', name:'Lukas Mayer', mustChangePw:false, quartier:1 },
+  { email:'petra.huber@demo.de', pw:'Start456', role:'staff', name:'Petra Huber', mustChangePw:false, quartier:1 },
+  { email:'kai.berger@demo.de',  pw:'Start789', role:'staff', name:'Kai Berger',  mustChangePw:false, quartier:2 },
+  { email:'sara.wolf@demo.de',   pw:'StartABC', role:'staff', name:'Sara Wolf',   mustChangePw:false, quartier:2 },
+  { email:'neu@demo.de',         pw:'TempPass1', role:'staff', name:'Tom Neumann', mustChangePw:true, quartier:1 },
+  { email:'verwaltung@demo.de',  pw:'Admin123', role:'admin', name:'Anna Schmidt', mustChangePw:false, quartier:null },
+  { email:'neu-admin@demo.de',   pw:'TempAdmin1', role:'admin', name:'Peter Meier', mustChangePw:true, quartier:null },
 ];
 
-const DEMO_BEWOHNER = { code:'bewohner', objekt:'Maximilianstra\u00dfe 69, M\u00fcnchen' };
+const DEMO_QUARTIERE = [
+  { id:1, name:'Quartier 1 München', adresse:'Maximilianstraße 69, München', code:'bewohner-q1' },
+  { id:2, name:'Quartier 2 Heidelberg', adresse:'Neuenheimer Landstraße 34, Heidelberg', code:'bewohner-q2' },
+];
 
 const DEMO_TASKS = [
-  { id:1, title:'Hauseingang s\u00e4ubern', type:'routine', prio:'mittel', status:'offen', due:'Heute', objekt:'Musterstra\u00dfe 12' },
-  { id:2, title:'Treppenhaus OG 1 reinigen', type:'routine', prio:'mittel', status:'offen', due:'Heute', objekt:'Musterstra\u00dfe 12' },
-  { id:3, title:'Beleuchtung Eingang pr\u00fcfen', type:'ticket', prio:'hoch', status:'offen', due:'Dringend', objekt:'Musterstra\u00dfe 12', ticket:'Bewohnermeldung vom 02.12.', ticketId:'QT-1002' },
-  { id:4, title:'Hof kehren', type:'routine', prio:'niedrig', status:'offen', due:'Diese Woche', objekt:'Musterstra\u00dfe 12' },
-  { id:5, title:'M\u00fclltonne Bereich bereinigen', type:'routine', prio:'niedrig', status:'erledigt', due:'02.12.2026', objekt:'Musterstra\u00dfe 12' },
+  { id:1, title:'Hauseingang säubern', type:'routine', prio:'mittel', status:'offen', due:'Heute', objekt:'Maximilianstraße 69', quartier:1 },
+  { id:2, title:'Treppenhaus OG 1 reinigen', type:'routine', prio:'mittel', status:'offen', due:'Heute', objekt:'Maximilianstraße 69', quartier:1 },
+  { id:3, title:'Beleuchtung Eingang prüfen', type:'ticket', prio:'hoch', status:'offen', due:'Dringend', objekt:'Maximilianstraße 69', quartier:1, ticket:'Bewohnermeldung vom 02.12.', ticketId:'QT-1002' },
+  { id:4, title:'Hof kehren', type:'routine', prio:'niedrig', status:'offen', due:'Diese Woche', objekt:'Maximilianstraße 69', quartier:1 },
+  { id:5, title:'Mülltonne Bereich bereinigen', type:'routine', prio:'niedrig', status:'erledigt', due:'02.12.2026', objekt:'Maximilianstraße 69', quartier:1 },
+  { id:6, title:'Eingangsbereich Heidelberg reinigen', type:'routine', prio:'mittel', status:'offen', due:'Heute', objekt:'Neuenheimer Landstraße 34', quartier:2 },
+  { id:7, title:'Treppenhaus Heidelberg wischen', type:'routine', prio:'mittel', status:'offen', due:'Heute', objekt:'Neuenheimer Landstraße 34', quartier:2 },
+  { id:8, title:'Außenanlage Heidelberg kontrollieren', type:'ticket', prio:'hoch', status:'offen', due:'Dringend', objekt:'Neuenheimer Landstraße 34', quartier:2, ticket:'Bewohnermeldung vom 07.12.', ticketId:'QT-2001' },
 ];
 
 const DEMO_TICKETS = [
-  { id:'QT-1001', cat:'Reinigung', bereich:'Treppenhaus OG 1', prio:'mittel', status:'offen', date:'04.12.2026', assignee:null, desc:'Schmutz auf den Stufen.',
+  { id:'QT-1001', cat:'Reinigung', bereich:'Treppenhaus OG 1', prio:'mittel', status:'offen', date:'04.12.2026', assignee:null, desc:'Schmutz auf den Stufen.', quartier:1,
     werktage:4,
     timeline:[
       { ts:'04.12.2026, 09:14', label:'Meldung eingegangen', type:'created' },
     ]},
-  { id:'QT-1002', cat:'Beleuchtung', bereich:'Eingangsbereich', prio:'hoch', status:'inbearbeitung', date:'02.12.2026', assignee:'Lukas Mayer', desc:'Licht funktioniert nicht.',
+  { id:'QT-1002', cat:'Beleuchtung', bereich:'Eingangsbereich', prio:'hoch', status:'inbearbeitung', date:'02.12.2026', assignee:'Lukas Mayer', desc:'Licht funktioniert nicht.', quartier:1,
     werktage:5,
     timeline:[
       { ts:'02.12.2026, 11:30', label:'Meldung eingegangen', type:'created' },
-      { ts:'03.12.2026, 08:05', label:'Von Mitarbeiter \u00fcbernommen', type:'assigned' },
+      { ts:'03.12.2026, 08:05', label:'Von Mitarbeiter übernommen', type:'assigned' },
     ]},
-  { id:'QT-1003', cat:'Reparaturanfrage', bereich:'Keller', prio:'hoch', status:'offen', date:'01.12.2026', assignee:null, desc:'T\u00fcrschloss klemmt.',
+  { id:'QT-1003', cat:'Reparaturanfrage', bereich:'Keller', prio:'hoch', status:'offen', date:'01.12.2026', assignee:null, desc:'Türschloss klemmt.', quartier:1,
     werktage:5,
     timeline:[
       { ts:'01.12.2026, 14:22', label:'Meldung eingegangen', type:'created' },
     ]},
-  { id:'QT-1004', cat:'Au\u00dfenanlage', bereich:'Hof', prio:'niedrig', status:'erledigt', date:'29.11.2026', assignee:'Lukas Mayer', desc:'Laub liegt herum.', proof:true,
+  { id:'QT-1004', cat:'Außenanlage', bereich:'Hof', prio:'niedrig', status:'erledigt', date:'29.11.2026', assignee:'Lukas Mayer', desc:'Laub liegt herum.', proof:true, quartier:1,
     werktage:1,
     timeline:[
       { ts:'29.11.2026, 10:00', label:'Meldung eingegangen', type:'created' },
-      { ts:'29.11.2026, 13:15', label:'Von Mitarbeiter \u00fcbernommen', type:'assigned' },
-      { ts:'29.11.2026, 15:40', label:'Erledigt \u2013 Fotodokumentation hochgeladen', type:'done' },
+      { ts:'29.11.2026, 13:15', label:'Von Mitarbeiter übernommen', type:'assigned' },
+      { ts:'29.11.2026, 15:40', label:'Erledigt – Fotodokumentation hochgeladen', type:'done' },
     ]},
-  { id:'QT-1005', cat:'Haustechnik', bereich:'Keller', prio:'notfall', status:'offen', date:'05.12.2026', assignee:null, desc:'Wasserrohr tropft.',
+  { id:'QT-1005', cat:'Haustechnik', bereich:'Keller', prio:'notfall', status:'offen', date:'05.12.2026', assignee:null, desc:'Wasserrohr tropft.', quartier:1,
     werktage:3,
     timeline:[
       { ts:'05.12.2026, 07:48', label:'Meldung eingegangen', type:'created' },
+    ]},
+  { id:'QT-2001', cat:'Außenanlage', bereich:'Hof', prio:'hoch', status:'offen', date:'07.12.2026', assignee:null, desc:'Äste nach Sturm auf dem Gehweg.', quartier:2,
+    werktage:2,
+    timeline:[
+      { ts:'07.12.2026, 08:30', label:'Meldung eingegangen', type:'created' },
+    ]},
+  { id:'QT-2002', cat:'Reinigung', bereich:'Treppenhaus EG', prio:'mittel', status:'inbearbeitung', date:'06.12.2026', assignee:'Kai Berger', desc:'Flecken auf dem Boden.', quartier:2,
+    werktage:3,
+    timeline:[
+      { ts:'06.12.2026, 10:00', label:'Meldung eingegangen', type:'created' },
+      { ts:'07.12.2026, 09:00', label:'Von Mitarbeiter übernommen', type:'assigned' },
+    ]},
+  { id:'QT-2003', cat:'Beleuchtung', bereich:'Eingangsbereich', prio:'mittel', status:'erledigt', date:'05.12.2026', assignee:'Sara Wolf', desc:'Lampe im Eingang defekt.', proof:true, quartier:2,
+    werktage:1,
+    timeline:[
+      { ts:'05.12.2026, 11:00', label:'Meldung eingegangen', type:'created' },
+      { ts:'05.12.2026, 14:00', label:'Von Mitarbeiter übernommen', type:'assigned' },
+      { ts:'05.12.2026, 16:30', label:'Erledigt – Fotodokumentation hochgeladen', type:'done' },
     ]},
 ];
 
@@ -998,11 +1091,38 @@ const DEMO_MA_DATA = {
         { datum:'15.09.2026', aufgabe:'Hof kehren', dauer:35, ticket:null },
       ]},
   },
+  'Kai Berger': {
+    '2026-12': { soll:160, ist:158.0, konto:'-2:00', ampel:'warn',
+      aktivitaeten:[
+        { datum:'07.12.2026', aufgabe:'Hof Heidelberg Äste beseitigen', dauer:45, ticket:'QT-2001' },
+        { datum:'06.12.2026', aufgabe:'Treppenhaus reinigen', dauer:30, ticket:null },
+        { datum:'05.12.2026', aufgabe:'Eingangsbereich reinigen', dauer:20, ticket:null },
+      ]},
+    '2026-11': { soll:160, ist:162.0, konto:'+2:00', ampel:'ok',
+      aktivitaeten:[
+        { datum:'28.11.2026', aufgabe:'Außenanlage kontrollieren', dauer:35, ticket:null },
+        { datum:'20.11.2026', aufgabe:'Treppenhaus reinigen', dauer:30, ticket:null },
+      ]},
+    '2026-10': { soll:160, ist:160.0, konto:'0:00', ampel:'ok', aktivitaeten:[] },
+    '2026-09': { soll:160, ist:155.0, konto:'-5:00', ampel:'warn', aktivitaeten:[] },
+  },
+  'Sara Wolf': {
+    '2026-12': { soll:80, ist:82.0, konto:'+2:00', ampel:'ok',
+      aktivitaeten:[
+        { datum:'05.12.2026', aufgabe:'Lampe Eingang tauschen', dauer:40, ticket:'QT-2003' },
+        { datum:'03.12.2026', aufgabe:'Eingangsbereich reinigen', dauer:18, ticket:null },
+      ]},
+    '2026-11': { soll:80, ist:78.0, konto:'-2:00', ampel:'warn', aktivitaeten:[] },
+    '2026-10': { soll:80, ist:80.0, konto:'0:00', ampel:'ok', aktivitaeten:[] },
+    '2026-09': { soll:80, ist:80.0, konto:'0:00', ampel:'ok', aktivitaeten:[] },
+  },
 };
 
 const DEMO_MA_TIMES = [
-  { name:'Lukas Mayer', soll:160, ist:161.3, konto:'+1:20', ampel:'ok' },
-  { name:'Petra Huber', soll:80, ist:76.5, konto:'-3:30', ampel:'warn' },
+  { name:'Lukas Mayer', soll:160, ist:161.3, konto:'+1:20', ampel:'ok', quartier:1 },
+  { name:'Petra Huber', soll:80, ist:76.5, konto:'-3:30', ampel:'warn', quartier:1 },
+  { name:'Kai Berger', soll:160, ist:158.0, konto:'-2:00', ampel:'warn', quartier:2 },
+  { name:'Sara Wolf', soll:80, ist:82.0, konto:'+2:00', ampel:'ok', quartier:2 },
 ];
 
 // =====================================================================
@@ -1038,6 +1158,25 @@ function goHome() {
   document.getElementById('breadcrumb-bar').style.display = 'none';
 }
 
+var bewSelectedQuartier = null;
+
+function bewSelectQuartier(qid) {
+  bewSelectedQuartier = DEMO_QUARTIERE.find(function(q){ return q.id === qid; });
+  document.getElementById('bew-quartier-wahl').style.display = 'none';
+  document.getElementById('bew-pin-form').style.display = '';
+  document.getElementById('bew-login-title').textContent = bewSelectedQuartier.name;
+  document.getElementById('bew-login-adresse').textContent = bewSelectedQuartier.adresse;
+  document.getElementById('bew-demo-hint').innerHTML = '<strong>Demo-Zugang:</strong> Zugangscode <code>' + bewSelectedQuartier.code + '</code>';
+  document.getElementById('bew-pin').value = '';
+  document.getElementById('bew-login-err').style.display = 'none';
+}
+
+function bewBackToQuartierWahl() {
+  bewSelectedQuartier = null;
+  document.getElementById('bew-pin-form').style.display = 'none';
+  document.getElementById('bew-quartier-wahl').style.display = '';
+}
+
 // =====================================================================
 // BEWOHNER LOGIN
 // =====================================================================
@@ -1045,23 +1184,29 @@ function loginBewohner(e) {
   e.preventDefault();
   const code = document.getElementById('bew-pin').value.trim().toLowerCase();
   const err = document.getElementById('bew-login-err');
-  if (code !== DEMO_BEWOHNER.code) {
-    err.textContent = 'Zugangscode ung\u00fcltig.';
+  if (!bewSelectedQuartier || code !== bewSelectedQuartier.code) {
+    err.textContent = 'Zugangscode ungültig.';
     err.style.display = '';
     return;
   }
   err.style.display = 'none';
-  bewSession = true;
+  bewSession = { quartier: bewSelectedQuartier };
   document.getElementById('bew-login').style.display = 'none';
   document.getElementById('bewohner-bereich').style.display = '';
-  document.getElementById('breadcrumb-role').textContent = 'Bewohner';
+  document.getElementById('breadcrumb-role').textContent = 'Bewohner – ' + bewSelectedQuartier.name;
+  document.getElementById('bew-subline').textContent = bewSelectedQuartier.adresse;
+  var hEl = document.querySelector('#bewohner-bereich h2');
+  if (hEl) hEl.textContent = bewSelectedQuartier.name;
   bewTicketFilter('offen');
   updateBewStats();
 }
 
 function logoutBewohner() {
   bewSession = null;
+  bewSelectedQuartier = null;
   document.getElementById('bewohner-bereich').style.display = 'none';
+  document.getElementById('bew-pin-form').style.display = 'none';
+  document.getElementById('bew-quartier-wahl').style.display = '';
   document.getElementById('bew-login').style.display = '';
   document.getElementById('bew-pin').value = '';
   hideBewMeldung();
@@ -1087,15 +1232,17 @@ function bewTicketFilter(filter) {
 }
 
 function updateBewStats() {
-  document.getElementById('bew-count-offen').textContent  = DEMO_TICKETS.filter(function(t){ return t.status === 'offen'; }).length;
-  document.getElementById('bew-count-inprog').textContent = DEMO_TICKETS.filter(function(t){ return t.status === 'inbearbeitung'; }).length;
-  document.getElementById('bew-count-done').textContent   = DEMO_TICKETS.filter(function(t){ return t.status === 'erledigt'; }).length;
+  var tickets = DEMO_TICKETS.filter(function(t){ return !bewSession || !bewSession.quartier || t.quartier === bewSession.quartier.id; });
+  document.getElementById('bew-count-offen').textContent  = tickets.filter(function(t){ return t.status === 'offen'; }).length;
+  document.getElementById('bew-count-inprog').textContent = tickets.filter(function(t){ return t.status === 'inbearbeitung'; }).length;
+  document.getElementById('bew-count-done').textContent   = tickets.filter(function(t){ return t.status === 'erledigt'; }).length;
 }
 
 function renderBewTickets(filter) {
   var list = document.getElementById('bew-ticket-list');
   list.innerHTML = '';
-  var tickets = filter === 'alle' ? DEMO_TICKETS : DEMO_TICKETS.filter(function(t){ return t.status === filter; });
+  var allTickets = DEMO_TICKETS.filter(function(t){ return !bewSession || !bewSession.quartier || t.quartier === bewSession.quartier.id; });
+  var tickets = filter === 'alle' ? allTickets : allTickets.filter(function(t){ return t.status === filter; });
   if (!tickets.length) {
     var empty = document.createElement('p');
     empty.style.cssText = 'color:var(--ink-soft);padding:.8rem 0';
@@ -1363,6 +1510,15 @@ function showMaDashboard() {
   document.getElementById('ma-dashboard').style.display = '';
   document.getElementById('ma-greeting').textContent = 'Hallo, ' + maSession.name;
   document.getElementById('breadcrumb-role').textContent = 'Mitarbeiter \u2013 ' + maSession.name;
+  var q = DEMO_QUARTIERE.find(function(qq){ return qq.id === maSession.quartier; });
+  document.getElementById('ma-subline').textContent = q ? (q.name + ' \u2013 ' + q.adresse) : 'Alle Quartiere';
+  var openTasks = DEMO_TASKS.filter(function(t){ return t.quartier === maSession.quartier && t.status === 'offen'; });
+  var doneTasks = DEMO_TASKS.filter(function(t){ return t.quartier === maSession.quartier && t.status === 'erledigt'; });
+  document.getElementById('ma-open-count').textContent = openTasks.length;
+  document.getElementById('ma-done-today').textContent = doneTasks.length;
+  var zeitData = (DEMO_MA_DATA[maSession.name] || {})['2026-12'];
+  document.getElementById('ma-zeit-konto').textContent = zeitData ? zeitData.konto + ' h' : '0:00 h';
+  document.getElementById('ma-zeit-konto').style.color = zeitData && zeitData.ampel === 'ok' ? 'var(--ok)' : zeitData && zeitData.ampel === 'warn' ? 'var(--warn)' : 'var(--bad)';
   renderMaTasks();
   renderMaZeitkonto();
 }
@@ -1385,7 +1541,8 @@ function logoutMitarbeiter() {
 function renderMaTasks(filter) {
   filter = filter || 'offen';
   const list = document.getElementById('ma-task-list');
-  const tasks = DEMO_TASKS.filter(t => filter === 'alle' || t.status === filter || (filter === 'heute' && t.due === 'Heute'));
+  var allTasks = DEMO_TASKS.filter(function(t){ return !maSession || !maSession.quartier || t.quartier === maSession.quartier; });
+  const tasks = allTasks.filter(t => filter === 'alle' || t.status === filter || (filter === 'heute' && t.due === 'Heute'));
   if (!tasks.length) { list.innerHTML = '<p style="color:var(--ink-soft);font-size:.9rem">Keine Aufgaben gefunden.</p>'; return; }
   list.innerHTML = tasks.map(t => `
     <div class="item ${t.prio==='hoch'||t.prio==='notfall'?'item-urgent':''}">
@@ -1536,30 +1693,36 @@ function stopTimer() {
 // ARBEITSZEITKONTO
 // =====================================================================
 function renderMaZeitkonto() {
-  const ma = DEMO_MA_TIMES[0];
-  const pct = Math.min(100, (ma.ist/ma.soll)*100);
-  const barClass = ma.ampel==='ok'?'ok':ma.ampel==='warn'?'warn':'bad';
-  document.getElementById('ma-zeitkonto-detail').innerHTML = `
+  const ma = DEMO_MA_TIMES.find(function(m){ return m.name === (maSession && maSession.name); }) || DEMO_MA_TIMES[0];
+  var monatKey = '2026-12';
+  var maData = (DEMO_MA_DATA[ma.name] || {})[monatKey] || { soll: ma.soll, ist: ma.ist, konto: ma.konto, ampel: ma.ampel, aktivitaeten: [] };
+  const pct = Math.min(100, (maData.ist/maData.soll)*100);
+  const barClass = maData.ampel==='ok'?'ok':maData.ampel==='warn'?'warn':'bad';
+  const kontoColor = maData.ampel==='ok'?'var(--ok)':maData.ampel==='warn'?'var(--warn)':'var(--bad)';
+  var aktHtml = '';
+  if (maData.aktivitaeten && maData.aktivitaeten.length) {
+    aktHtml = maData.aktivitaeten.slice(0,3).map(function(a){
+      return '<div class="item"><div><div style="font-weight:700">' + a.aufgabe + '</div>'
+        + '<div class="item-meta">' + a.datum + ' &middot; ' + a.dauer + ' min &middot; Leistungsnachweis &#10003;</div></div></div>';
+    }).join('');
+  }
+  document.getElementById('ma-zeitkonto-detail').innerHTML = \`
     <div style="display:flex;justify-content:space-between;font-size:.9rem;margin-bottom:.3rem">
-      <span>Ist: <strong>${ma.ist.toFixed(1)} h</strong></span>
-      <span>Soll: <strong>${ma.soll} h</strong></span>
-      <span>Konto: <strong style="color:var(--ok)">${ma.konto} h</strong></span>
+      <span>Ist: <strong>\${maData.ist.toFixed(1)} h</strong></span>
+      <span>Soll: <strong>\${maData.soll} h</strong></span>
+      <span>Konto: <strong style="color:\${kontoColor}">\${maData.konto} h</strong></span>
     </div>
     <div class="time-bar-wrap">
-      <div class="time-bar ${barClass}" style="width:${pct.toFixed(1)}%"></div>
+      <div class="time-bar \${barClass}" style="width:\${pct.toFixed(1)}%"></div>
     </div>
     <p style="font-size:.82rem;color:var(--ink-soft);margin-top:.4rem">
-      Monat: Dezember 2026 \u00b7 Kappungsgrenze: \u00b110 h \u00b7 Ausgleichsfrist: Dez 2027
+      Monat: Dezember 2026 &middot; Kappungsgrenze: &plusmn;10 h &middot; Ausgleichsfrist: Dez 2027
     </p>
     <div style="margin-top:1rem">
       <strong style="font-size:.88rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em">Letzte Buchungen</strong>
-      <div class="item-list" style="margin-top:.5rem">
-        <div class="item"><div><div style="font-weight:700">Treppenhaus reinigen</div><div class="item-meta">04.12.2026 &middot; 32 min &middot; Leistungsnachweis &#10003;</div></div></div>
-        <div class="item"><div><div style="font-weight:700">Beleuchtung pr&uuml;fen</div><div class="item-meta">02.12.2026 &middot; 25 min &middot; Leistungsnachweis &#10003;</div></div></div>
-        <div class="item"><div><div style="font-weight:700">Routinekontrolle Hof</div><div class="item-meta">01.12.2026 &middot; 18 min &middot; Leistungsnachweis &#10003;</div></div></div>
-      </div>
+      <div class="item-list" style="margin-top:.5rem">\${aktHtml || '<p style="color:var(--ink-soft);font-size:.88rem">Keine Aktivitäten.</p>'}</div>
     </div>
-  `;
+  \`;
 }
 
 // =====================================================================
@@ -1628,15 +1791,29 @@ function vwTab(id, btn) {
 // =====================================================================
 // VERWALTUNG TILES + FILTER
 // =====================================================================
+var vwQuartierAktiv = 0;
 var vwActiveTile = 'alle';
+
+function vwQuartierFilter(qid, btn) {
+  vwQuartierAktiv = qid;
+  ['vw-q-btn-alle','vw-q-btn-1','vw-q-btn-2'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) { el.className = 'btn sm ghost'; }
+  });
+  if (btn) btn.className = 'btn sm';
+  updateVwTiles();
+  renderVwTickets();
+  renderVwMa();
+}
 
 function updateVwTiles() {
   var now = new Date();
   var weekAgo = new Date(now); weekAgo.setDate(now.getDate() - 7);
-  var offen       = DEMO_TICKETS.filter(function(t){ return t.status !== 'erledigt'; }).length;
-  var unassigned  = DEMO_TICKETS.filter(function(t){ return t.status !== 'erledigt' && !t.assignee; }).length;
-  var doneWeek    = DEMO_TICKETS.filter(function(t){ return t.status === 'erledigt'; }).length;
-  var alle        = DEMO_TICKETS.length;
+  var base = vwQuartierAktiv ? DEMO_TICKETS.filter(function(t){ return t.quartier === vwQuartierAktiv; }) : DEMO_TICKETS;
+  var offen       = base.filter(function(t){ return t.status !== 'erledigt'; }).length;
+  var unassigned  = base.filter(function(t){ return t.status !== 'erledigt' && !t.assignee; }).length;
+  var doneWeek    = base.filter(function(t){ return t.status === 'erledigt'; }).length;
+  var alle        = base.length;
   document.getElementById('tile-num-offen').textContent     = offen;
   document.getElementById('tile-num-unassigned').textContent = unassigned;
   document.getElementById('tile-num-woche').textContent     = doneWeek;
@@ -1684,6 +1861,7 @@ function renderVwTickets() {
   var statusFilter = (document.getElementById('vw-filter-status')||{}).value||'';
   var prioFilter   = (document.getElementById('vw-filter-prio')||{}).value||'';
   var tickets = DEMO_TICKETS.slice();
+  if (vwQuartierAktiv) tickets = tickets.filter(function(t){ return t.quartier === vwQuartierAktiv; });
 
   // Kachel-Filter zuerst anwenden
   if (vwActiveTile === 'offen') {
@@ -1756,7 +1934,8 @@ function renderVwMa() {
   var container = document.getElementById('vw-ma-list');
   container.innerHTML = '';
 
-  DEMO_MA_TIMES.forEach(function(ma) {
+  var maList = vwQuartierAktiv ? DEMO_MA_TIMES.filter(function(m){ return m.quartier === vwQuartierAktiv; }) : DEMO_MA_TIMES;
+  maList.forEach(function(ma) {
     var data = (DEMO_MA_DATA[ma.name] || {})[monat] || { soll: ma.soll, ist: ma.ist, konto: ma.konto, ampel: ma.ampel, aktivitaeten: [] };
     var pct = Math.min(100, (data.ist / data.soll) * 100).toFixed(1);
     var barClass = data.ampel === 'ok' ? 'ok' : data.ampel === 'warn' ? 'warn' : 'bad';
@@ -1837,7 +2016,9 @@ function openAssignModal(id, name) {
   // Dropdown dynamisch aus allen Mitarbeitern bef\u00fcllen
   var sel = document.getElementById('assign-ma');
   sel.innerHTML = '<option value="">\u2013 w\u00e4hlen \u2013</option>';
-  DEMO_USERS.filter(function(u){ return u.role === 'staff'; }).forEach(function(u) {
+  var assignTicket = DEMO_TICKETS.find(function(t){ return t.id === assignTargetId; });
+  var ticketQ = assignTicket ? assignTicket.quartier : null;
+  DEMO_USERS.filter(function(u){ return u.role === 'staff' && (!ticketQ || u.quartier === ticketQ); }).forEach(function(u) {
     var opt = document.createElement('option');
     opt.value = u.name;
     opt.textContent = u.name;
