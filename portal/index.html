@@ -298,6 +298,27 @@ textarea{resize:vertical;min-height:5rem}
         </button>
 
       </div>
+
+      <!-- QR-CODE AUSHANG -->
+      <div style="margin-top:2.5rem;padding-top:2rem;border-top:1px solid var(--line)">
+        <h3 style="font-size:1rem;font-weight:700;color:var(--primary);margin-bottom:.3rem">QR-Code für Bewohner-Aushang</h3>
+        <p style="font-size:.88rem;color:var(--ink-soft);margin-bottom:1.5rem">Drucken Sie diese QR-Codes aus und hängen Sie sie im jeweiligen Quartier auf. Bewohner scannen den Code und gelangen direkt zur Meldungsmaske — ohne Login.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1.2rem">
+          <div style="background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.4rem;text-align:center">
+            <div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin-bottom:.6rem">Quartier 1 München</div>
+            <div id="qr-q1" style="display:inline-block;padding:.5rem;background:#fff;border:1px solid var(--line);border-radius:4px"></div>
+            <div style="margin-top:.7rem;font-size:.82rem;color:var(--ink-soft)">Maximilianstraße 69, München</div>
+            <button type="button" onclick="printQr(1)" class="btn ghost sm" style="margin-top:.8rem;width:100%">🖨 Aushang drucken</button>
+          </div>
+          <div style="background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.4rem;text-align:center">
+            <div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin-bottom:.6rem">Quartier 2 Heidelberg</div>
+            <div id="qr-q2" style="display:inline-block;padding:.5rem;background:#fff;border:1px solid var(--line);border-radius:4px"></div>
+            <div style="margin-top:.7rem;font-size:.82rem;color:var(--ink-soft)">Neuenheimer Landstraße 34, Heidelberg</div>
+            <button type="button" onclick="printQr(2)" class="btn ghost sm" style="margin-top:.8rem;width:100%">🖨 Aushang drucken</button>
+          </div>
+        </div>
+      </div>
+
     </div>
   </section>
 
@@ -514,29 +535,6 @@ textarea{resize:vertical;min-height:5rem}
             </div>
             <button class="btn" onclick="hideBewMeldung()">&larr; Zur&uuml;ck zur &Uuml;bersicht</button>
           </div>
-        </div>
-      </div>
-
-      <!-- QR-CODE AUSHANG -->
-      <div style="margin-top:2.5rem;padding-top:2rem;border-top:1px solid var(--line)">
-        <h3 style="font-size:1rem;font-weight:700;color:var(--primary);margin-bottom:.3rem">QR-Code für Bewohner-Aushang</h3>
-        <p style="font-size:.88rem;color:var(--ink-soft);margin-bottom:1.5rem">Drucken Sie diese QR-Codes aus und hängen Sie sie im jeweiligen Quartier auf. Bewohner scannen den Code und gelangen direkt zur Meldungsmaske — ohne Login.</p>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1.2rem">
-
-          <div style="background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.4rem;text-align:center">
-            <div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin-bottom:.6rem">Quartier 1 München</div>
-            <div id="qr-q1" style="display:inline-block;padding:.5rem;background:#fff;border:1px solid var(--line);border-radius:4px"></div>
-            <div style="margin-top:.7rem;font-size:.82rem;color:var(--ink-soft)">Maximilianstraße 69, München</div>
-            <button type="button" onclick="printQr(1)" class="btn ghost sm" style="margin-top:.8rem;width:100%">🖨 Aushang drucken</button>
-          </div>
-
-          <div style="background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.4rem;text-align:center">
-            <div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin-bottom:.6rem">Quartier 2 Heidelberg</div>
-            <div id="qr-q2" style="display:inline-block;padding:.5rem;background:#fff;border:1px solid var(--line);border-radius:4px"></div>
-            <div style="margin-top:.7rem;font-size:.82rem;color:var(--ink-soft)">Neuenheimer Landstraße 34, Heidelberg</div>
-            <button type="button" onclick="printQr(2)" class="btn ghost sm" style="margin-top:.8rem;width:100%">🖨 Aushang drucken</button>
-          </div>
-
         </div>
       </div>
 
