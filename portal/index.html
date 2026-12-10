@@ -778,7 +778,10 @@ textarea{resize:vertical;min-height:5rem}
           <h2 style="font-size:1.3rem;font-weight:700;color:var(--primary)">Verwaltungs-Übersicht</h2>
           <p style="font-size:.88rem;color:var(--ink-soft)">Alle Objekte · <span id="vw-role-label">Verwalterin</span></p>
         </div>
-        <button class="btn ghost sm" onclick="logoutVerwaltung()">Abmelden</button>
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center">
+          <button class="btn ghost sm" onclick="resetDemoData()" title="Alle neu erstellten Tickets löschen und Demo-Daten zurücksetzen">↺ Demo zurücksetzen</button>
+          <button class="btn ghost sm" onclick="logoutVerwaltung()">Abmelden</button>
+        </div>
       </div>
 
       <!-- Stat-Tiles -->
@@ -1148,6 +1151,36 @@ const DEMO_MA_TIMES = [
 ];
 
 // =====================================================================
+// LOCALSTORAGE PERSISTENZ
+// =====================================================================
+var LS_KEY = 'bb_qt_tickets_v1';
+
+function lsSave() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(DEMO_TICKETS)); } catch(e) {}
+}
+
+function lsLoad() {
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    if (!raw) return;
+    var saved = JSON.parse(raw);
+    if (!Array.isArray(saved) || saved.length === 0) return;
+    DEMO_TICKETS.length = 0;
+    saved.forEach(function(t){ DEMO_TICKETS.push(t); });
+  } catch(e) {}
+}
+
+function lsReset() {
+  try { localStorage.removeItem(LS_KEY); } catch(e) {}
+}
+
+function resetDemoData() {
+  if (!confirm('Alle Demo-Tickets zurücksetzen? Neu erstellte Tickets gehen verloren.')) return;
+  lsReset();
+  window.location.reload();
+}
+
+// =====================================================================
 // SESSION STATE
 // =====================================================================
 let bewSession = null;
@@ -1426,14 +1459,16 @@ function submitBewMeldung(e) {
   var prio = document.getElementById('b-prio').value;
   var desc = document.getElementById('b-desc').value.trim();
   if (!bereich || !prio || !desc) { alert('Bitte alle Pflichtfelder ausf\u00fcllen.'); return; }
-  var newNum = 1006;
+  var newNum = 1000;
   DEMO_TICKETS.forEach(function(t){ var n=parseInt(t.id.replace('QT-',''),10); if(n>=newNum) newNum=n+1; });
   var newId = 'QT-' + newNum;
   var today = new Date();
   var dateStr = ('0'+today.getDate()).slice(-2)+'.'+('0'+(today.getMonth()+1)).slice(-2)+'.'+today.getFullYear();
-  DEMO_TICKETS.push({ id:newId, cat:selectedCategory||'Sonstiges', bereich:bereich, prio:prio, status:'offen', date:dateStr, assignee:null, desc:desc, werktage:0,
+  var qid = bewSession && bewSession.quartier ? bewSession.quartier.id : 1;
+  DEMO_TICKETS.push({ id:newId, cat:selectedCategory||'Sonstiges', bereich:bereich, prio:prio, status:'offen', date:dateStr, assignee:null, desc:desc, quartier:qid, werktage:0,
     timeline:[ { ts:dateStr + ', ' + ('0'+today.getHours()).slice(-2) + ':' + ('0'+today.getMinutes()).slice(-2), label:'Meldung eingegangen', type:'created' } ]
   });
+  lsSave();
   document.getElementById('status-key').textContent = newId;
   document.getElementById('bew-step2').style.display = 'none';
   document.getElementById('bew-step3').style.display = '';
@@ -1660,6 +1695,20 @@ function submitMaLeistung() {
   const mins = timerSecs > 0 ? Math.ceil(timerSecs/60) : parseInt(document.getElementById('ma-zeit-min').value)||30;
   const task = DEMO_TASKS.find(t => t.id === activeTaskId);
   if (task) task.status = 'erledigt';
+  // Ticket-Status mitziehen falls vorhanden
+  if (task && task.ticketId) {
+    var tk = DEMO_TICKETS.find(function(x){ return x.id === task.ticketId; });
+    if (tk) {
+      tk.status = 'erledigt';
+      var today2 = new Date();
+      var ds2 = ('0'+today2.getDate()).slice(-2)+'.'+('0'+(today2.getMonth()+1)).slice(-2)+'.'+today2.getFullYear();
+      var ts2 = ds2+', '+('0'+today2.getHours()).slice(-2)+':'+('0'+today2.getMinutes()).slice(-2);
+      if (!tk.timeline) tk.timeline = [];
+      tk.timeline.push({ ts:ts2, label:'Erledigt – Fotodokumentation hochgeladen', type:'done' });
+      tk.proof = true;
+    }
+  }
+  lsSave();
   document.getElementById('ma-done-today').textContent = parseInt(document.getElementById('ma-done-today').textContent)+1;
   document.getElementById('ma-open-count').textContent = Math.max(0,parseInt(document.getElementById('ma-open-count').textContent)-1);
   closeMaLeistung();
@@ -2056,6 +2105,12 @@ function confirmAssign() {
   if (ticket) {
     ticket.assignee = ma;
     ticket.status = 'inbearbeitung';
+    var today = new Date();
+    var dateStr = ('0'+today.getDate()).slice(-2)+'.'+('0'+(today.getMonth()+1)).slice(-2)+'.'+today.getFullYear();
+    var ts = dateStr+', '+('0'+today.getHours()).slice(-2)+':'+('0'+today.getMinutes()).slice(-2);
+    if (!ticket.timeline) ticket.timeline = [];
+    ticket.timeline.push({ ts:ts, label:'Von Mitarbeiter übernommen', type:'assigned' });
+    lsSave();
   }
   closeAssignModal();
   updateVwTiles();
@@ -2180,6 +2235,7 @@ function handleUrlParams() {
 }
 
 window.addEventListener('load', function() {
+  lsLoad();
   initQrCodes();
   handleUrlParams();
 });
