@@ -2115,6 +2115,40 @@ function renderVwTickets() {
 }
 
 // =====================================================================
+// TICKET-SPRUNG aus Arbeitszeitkonto
+// =====================================================================
+function jumpToTicket(ticketId) {
+  // Meldungen-Tab aktivieren
+  vwTab('meldungen', document.getElementById('vt-btn-meldungen'));
+  // Filter zurücksetzen und alle Tickets zeigen
+  vwActiveTile = 'alle';
+  ['tile-offen','tile-unassigned','tile-woche','tile-alle'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) el.classList.remove('tile-active');
+  });
+  document.getElementById('vw-filter-status').value = '';
+  document.getElementById('vw-filter-prio').value = '';
+  document.getElementById('vw-filter-reset').style.display = 'none';
+  document.getElementById('vw-ticket-card-title').textContent = 'Alle Bewohner-Meldungen';
+  renderVwTickets();
+  // Ticket-Element finden und markieren
+  setTimeout(function() {
+    var items = document.querySelectorAll('#vw-ticket-list .item');
+    var found = null;
+    items.forEach(function(item) {
+      if (item.textContent.indexOf(ticketId) !== -1) found = item;
+    });
+    if (found) {
+      found.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      found.style.transition = 'box-shadow .2s, outline .2s';
+      found.style.outline = '3px solid var(--primary)';
+      found.style.boxShadow = '0 0 0 6px rgba(18,41,74,.12)';
+      setTimeout(function(){ found.style.outline = ''; found.style.boxShadow = ''; }, 2500);
+    }
+  }, 80);
+}
+
+// =====================================================================
 // VERWALTUNG MITARBEITER
 // =====================================================================
 function renderVwMa() {
@@ -2166,10 +2200,13 @@ function renderVwMa() {
         + '<th style="padding:.5rem 1.2rem;color:var(--ink-soft);font-weight:700;text-transform:uppercase;font-size:.75rem;letter-spacing:.05em;text-align:right">Zeit</th>'
         + '</tr></thead><tbody>';
       data.aktivitaeten.forEach(function(a) {
+        var ticketCell = a.ticket
+          ? '<button type="button" onclick="jumpToTicket(\'' + a.ticket + '\')" style="background:none;border:none;cursor:pointer;padding:0" title="Zum Ticket ' + a.ticket + ' springen"><span class="ma-tag" style="text-decoration:underline;text-underline-offset:2px">&#128203; ' + a.ticket + ' \u2197</span></button>'
+          : '<span style="color:var(--ink-soft)">\u2013</span>';
         table += '<tr style="border-bottom:1px solid var(--line)">'
           + '<td style="padding:.5rem 1.2rem;white-space:nowrap;color:var(--ink-soft)">' + a.datum + '</td>'
           + '<td style="padding:.5rem .6rem;font-weight:500">' + a.aufgabe + '</td>'
-          + '<td style="padding:.5rem .6rem">' + (a.ticket ? '<span class="ma-tag">&#128203; ' + a.ticket + '</span>' : '<span style="color:var(--ink-soft)">\u2013</span>') + '</td>'
+          + '<td style="padding:.5rem .6rem">' + ticketCell + '</td>'
           + '<td style="padding:.5rem 1.2rem;text-align:right;white-space:nowrap"><strong>' + a.dauer + ' min</strong></td>'
           + '</tr>';
       });
