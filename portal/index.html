@@ -933,6 +933,14 @@ textarea{resize:vertical;min-height:5rem}
   </div>
 </div>
 
+<!-- Ticket-Detail Modal -->
+<div id="ticket-modal" style="position:fixed;inset:0;background:rgba(0,0,0,.52);z-index:200;display:none;align-items:flex-start;justify-content:center;padding:1rem;overflow-y:auto" onclick="if(event.target===this)closeTicketDetail()">
+  <div style="background:#fff;border-radius:var(--radius);padding:1.8rem;max-width:36rem;width:100%;box-shadow:0 8px 40px rgba(0,0,0,.22);margin:auto;position:relative">
+    <button type="button" onclick="closeTicketDetail()" style="position:absolute;top:1rem;right:1rem;background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--ink-soft)" title="Schließen">&#x2715;</button>
+    <div id="ticket-modal-body"></div>
+  </div>
+</div>
+
 <script>
 // =====================================================================
 // DEMO-DATEN
@@ -970,6 +978,7 @@ const DEMO_TICKETS = [
       { ts:'04.12.2026, 09:14', label:'Meldung eingegangen', type:'created' },
     ]},
   { id:'QT-1002', cat:'Beleuchtung', bereich:'Eingangsbereich', prio:'hoch', status:'inbearbeitung', date:'02.12.2026', assignee:'Lukas Mayer', desc:'Licht funktioniert nicht.', quartier:1,
+    fotos:['data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIwIiBoZWlnaHQ9IjI0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMzIwIiBoZWlnaHQ9IjI0MCIgZmlsbD0iIzFhMjIzNiIvPjxjaXJjbGUgY3g9IjE2MCIgY3k9IjEwMCIgcj0iNDUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZDcwMCIgc3Ryb2tlLXdpZHRoPSI2Ii8+PGxpbmUgeDE9IjE2MCIgeTE9IjU1IiB4Mj0iMTYwIiB5Mj0iMTQ1IiBzdHJva2U9IiNmZmQ3MDAiIHN0cm9rZS13aWR0aD0iNiIvPjxsaW5lIHgxPSIxMTUiIHkxPSIxMDAiIHgyPSIyMDUiIHkyPSIxMDAiIHN0cm9rZT0iI2ZmZDcwMCIgc3Ryb2tlLXdpZHRoPSI2Ii8+PHRleHQgeD0iMTYwIiB5PSIxOTAiIGZpbGw9IiNhYWIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIj5EZWZla3RlIExldWNodGU8L3RleHQ+PHRleHQgeD0iMTYwIiB5PSIyMTAiIGZpbGw9IiM2NjciIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIj4wMi4xMi4yMDI2LCAxMTozMDwvdGV4dD48L3N2Zz4=','data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIwIiBoZWlnaHQ9IjI0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMzIwIiBoZWlnaHQ9IjI0MCIgZmlsbD0iIzIzMjgzNiIvPjxyZWN0IHg9IjYwIiB5PSI1MCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIxMjAiIHJ4PSI4IiBmaWxsPSIjMzM0Ii8+PHJlY3QgeD0iMTMwIiB5PSI3MCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjgwIiByeD0iNCIgZmlsbD0iIzIyMyIvPjxjaXJjbGUgY3g9IjE2MCIgY3k9IjkwIiByPSIxMiIgZmlsbD0iIzU1NiIvPjx0ZXh0IHg9IjE2MCIgeT0iMTkwIiBmaWxsPSIjYWFiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE0IiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiI+RWluZ2FuZ3NiZXJlaWNoPC90ZXh0Pjx0ZXh0IHg9IjE2MCIgeT0iMjEwIiBmaWxsPSIjNjY3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjExIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiI+MDIuMTIuMjAyNjwvdGV4dD48L3N2Zz4='],
     werktage:5,
     timeline:[
       { ts:'02.12.2026, 11:30', label:'Meldung eingegangen', type:'created' },
@@ -998,6 +1007,7 @@ const DEMO_TICKETS = [
       { ts:'07.12.2026, 08:30', label:'Meldung eingegangen', type:'created' },
     ]},
   { id:'QT-2002', cat:'Reinigung', bereich:'Treppenhaus EG', prio:'mittel', status:'inbearbeitung', date:'06.12.2026', assignee:'Kai Berger', desc:'Flecken auf dem Boden.', quartier:2,
+    fotos:['data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIwIiBoZWlnaHQ9IjI0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMzIwIiBoZWlnaHQ9IjI0MCIgZmlsbD0iI2YwZWNlNiIvPjxyZWN0IHg9IjAiIHk9IjE4MCIgd2lkdGg9IjMyMCIgaGVpZ2h0PSI2MCIgZmlsbD0iI2Q0YzBiMCIvPjxlbGxpcHNlIGN4PSIxMjAiIGN5PSIxODUiIHJ4PSIzMCIgcnk9IjEyIiBmaWxsPSIjYWE4ODY2IiBvcGFjaXR5PSIuNiIvPjxlbGxpcHNlIGN4PSIyMDAiIGN5PSIxOTAiIHJ4PSIyMCIgcnk9IjgiIGZpbGw9IiNhYTg4NjYiIG9wYWNpdHk9Ii41Ii8+PHRleHQgeD0iMTYwIiB5PSIxNjAiIGZpbGw9IiM4ODYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIj5GbGVja2VuIFRyZXBwZW5oYXVzPC90ZXh0Pjx0ZXh0IHg9IjE2MCIgeT0iMjMwIiBmaWxsPSIjNjY1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjExIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiI+MDYuMTIuMjAyNjwvdGV4dD48L3N2Zz4='],
     werktage:3,
     timeline:[
       { ts:'06.12.2026, 10:00', label:'Meldung eingegangen', type:'created' },
@@ -1484,6 +1494,22 @@ function renderBewTickets(filter) {
       body.appendChild(tl);
     }
 
+    // Fotos-Vorschau für Bewohner
+    if (t.fotos && t.fotos.length) {
+      var fotoRow = document.createElement('div');
+      fotoRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.6rem';
+      t.fotos.forEach(function(src, i) {
+        var a = document.createElement('a');
+        a.href = src; a.target = '_blank'; a.title = 'Foto ' + (i+1) + ' öffnen';
+        var img = document.createElement('img');
+        img.src = src; img.alt = 'Foto ' + (i+1);
+        img.style.cssText = 'width:4rem;height:4rem;object-fit:cover;border-radius:4px;border:1px solid var(--line);cursor:zoom-in';
+        a.appendChild(img);
+        fotoRow.appendChild(a);
+      });
+      body.appendChild(fotoRow);
+    }
+
     card.appendChild(body);
     list.appendChild(card);
   });
@@ -1535,7 +1561,9 @@ function submitBewMeldung(e) {
   var today = new Date();
   var dateStr = ('0'+today.getDate()).slice(-2)+'.'+('0'+(today.getMonth()+1)).slice(-2)+'.'+today.getFullYear();
   var qid = bewSession && bewSession.quartier ? bewSession.quartier.id : 1;
+  var fotos = Array.from(document.getElementById('bew-preview').querySelectorAll('.photo-thumb')).map(function(img){ return img.src; });
   DEMO_TICKETS.push({ id:newId, cat:selectedCategory||'Sonstiges', bereich:bereich, prio:prio, status:'offen', date:dateStr, assignee:null, desc:desc, quartier:qid, werktage:0,
+    fotos: fotos,
     timeline:[ { ts:dateStr + ', ' + ('0'+today.getHours()).slice(-2) + ':' + ('0'+today.getMinutes()).slice(-2), label:'Meldung eingegangen', type:'created' } ]
   });
   lsSave();
@@ -1686,6 +1714,7 @@ function renderMaTasks(filter) {
         </div>
       </div>
       <div class="item-actions">
+        ${t.ticketId ? '<button type="button" class="btn sm ghost" onclick="openTicketDetail(\''+t.ticketId+'\')">&#128248; Details</button> ' : ''}
         ${t.status==='offen' ? buildTaskActions(t) : '<span style="color:var(--ok);font-weight:700;font-size:.85rem">Abgeschlossen</span>'}
       </div>
     </div>
@@ -2047,12 +2076,19 @@ function renderVwTickets() {
       + '&nbsp;' + prioBadge(t.prio) + ' &middot; ' + t.date
       + (t.assignee ? '' : '&nbsp;&middot; <strong style="color:var(--bad)">Nicht zugewiesen</strong>')
       + proofHtml
+      + (t.fotos && t.fotos.length ? '&nbsp;&middot; <span style="color:var(--primary)">&#128248; ' + t.fotos.length + ' Foto' + (t.fotos.length > 1 ? 's' : '') + '</span>' : '')
       + '</div>'
       + '<div style="font-size:.82rem;color:var(--ink-soft);margin-top:.2rem">' + t.desc + '</div>'
       + '</div>'
       + '<div class="item-actions">'
-      + (t.status !== 'erledigt' ? '<button class="btn sm secondary vw-assign-btn">Zuweisen</button>' : '')
+      + '<button class="btn sm ghost vw-detail-btn">Details</button>'
+      + (t.status !== 'erledigt' ? ' <button class="btn sm secondary vw-assign-btn">Zuweisen</button>' : '')
       + '</div>';
+
+    // Detail-Button
+    (function(tid){
+      div.querySelector('.vw-detail-btn').addEventListener('click', function(){ openTicketDetail(tid); });
+    })(t.id);
 
     if (t.status !== 'erledigt') {
       var btn = div.querySelector('.vw-assign-btn');
@@ -2186,6 +2222,71 @@ function renderVwMa() {
     wrap.appendChild(akList);
     container.appendChild(wrap);
   });
+}
+
+// =====================================================================
+// TICKET DETAIL MODAL
+// =====================================================================
+function openTicketDetail(ticketId) {
+  var t = DEMO_TICKETS.find(function(x){ return x.id === ticketId; });
+  if (!t) return;
+  var statusLabel = { offen:'Offen', inbearbeitung:'In Bearbeitung', erledigt:'Erledigt' };
+  var statusClass = { offen:'badge-open', inbearbeitung:'badge-inprog', erledigt:'badge-done' };
+  var prioLabel   = { niedrig:'Niedrig', mittel:'Mittel', hoch:'Hoch', notfall:'Notfall' };
+  var prioColor   = { niedrig:'var(--ok)', mittel:'var(--warn)', hoch:'var(--bad)', notfall:'#7c0000' };
+  var qLabel = t.quartier === 1 ? 'Q1 München' : 'Q2 Heidelberg';
+
+  var fotosHtml = '';
+  if (t.fotos && t.fotos.length) {
+    fotosHtml = '<div style="margin-top:1rem">'
+      + '<div style="font-size:.8rem;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem">&#128248; Fotos (' + t.fotos.length + ')</div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:.5rem">'
+      + t.fotos.map(function(src, i){
+          return '<a href="' + src + '" target="_blank" title="Foto ' + (i+1) + ' in Originalgröße öffnen">'
+            + '<img src="' + src + '" alt="Foto ' + (i+1) + '" style="width:5.5rem;height:5.5rem;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:zoom-in">'
+            + '</a>';
+        }).join('')
+      + '</div></div>';
+  } else {
+    fotosHtml = '<div style="margin-top:.8rem;font-size:.85rem;color:var(--ink-soft)">Keine Fotos beigefügt.</div>';
+  }
+
+  var tlHtml = '';
+  if (t.timeline && t.timeline.length) {
+    tlHtml = '<div style="margin-top:1rem">'
+      + '<div style="font-size:.8rem;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem">Verlauf</div>';
+    t.timeline.forEach(function(step){
+      var dot = step.type === 'done' ? 'var(--ok)' : step.type === 'assigned' ? 'var(--primary)' : 'var(--accent)';
+      tlHtml += '<div style="display:flex;align-items:flex-start;gap:.5rem;margin-bottom:.35rem">'
+        + '<span style="width:.55rem;height:.55rem;border-radius:50%;background:' + dot + ';margin-top:.3rem;flex-shrink:0"></span>'
+        + '<div><span style="font-size:.85rem">' + step.label + '</span> <span style="font-size:.78rem;color:var(--ink-soft)">' + step.ts + '</span></div>'
+        + '</div>';
+    });
+    tlHtml += '</div>';
+  }
+
+  var html = '<div style="margin-bottom:1rem;padding-right:1.5rem">'
+    + '<div style="font-size:.78rem;color:var(--ink-soft);margin-bottom:.2rem">' + qLabel + '</div>'
+    + '<h2 style="font-size:1.15rem;font-weight:700;color:var(--primary);margin:0">' + t.id + ' &middot; ' + t.cat + '</h2>'
+    + '<div style="font-size:.95rem;color:var(--ink-muted);margin-top:.1rem">' + t.bereich + '</div>'
+    + '</div>'
+    + '<div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.8rem">'
+    + '<span class="badge ' + (statusClass[t.status]||'badge-open') + '">' + (statusLabel[t.status]||t.status) + '</span>'
+    + '<span style="font-size:.8rem;padding:.2rem .6rem;border-radius:999px;background:var(--surface);color:' + (prioColor[t.prio]||'#999') + ';font-weight:700">' + (prioLabel[t.prio]||t.prio) + '</span>'
+    + '<span style="font-size:.8rem;padding:.2rem .6rem;border-radius:999px;background:var(--surface);color:var(--ink-soft)">&#128197; ' + t.date + '</span>'
+    + (t.assignee ? '<span style="font-size:.8rem;padding:.2rem .6rem;border-radius:999px;background:#e0e7ff;color:#3730a3">&#128100; ' + t.assignee + '</span>' : '')
+    + '</div>'
+    + (t.desc ? '<div style="background:var(--surface);border-radius:6px;padding:.7rem .9rem;font-size:.9rem;margin-bottom:.5rem">' + t.desc + '</div>' : '')
+    + fotosHtml
+    + tlHtml;
+
+  document.getElementById('ticket-modal-body').innerHTML = html;
+  var modal = document.getElementById('ticket-modal');
+  modal.style.display = 'flex';
+}
+
+function closeTicketDetail() {
+  document.getElementById('ticket-modal').style.display = 'none';
 }
 
 // =====================================================================
