@@ -907,58 +907,7 @@ textarea{resize:vertical;min-height:5rem}
 
         <div class="card">
           <div class="card-title">Aktive Nutzer</div>
-          <div class="item-list" id="vw-user-list">
-            <div class="item">
-              <div>
-                <div style="font-weight:700">Lukas Mayer <span class="badge role-mitarbeiter" style="display:inline-flex">Mitarbeiter</span></div>
-                <div class="item-meta">lukas.mayer@demo.de · Q1 München · Zuletzt aktiv: heute</div>
-              </div>
-              <div class="item-actions">
-                <button class="btn ghost sm">Bearbeiten</button>
-                <button class="btn sm danger" onclick="deactivateUser(this,'Lukas Mayer')">Deaktivieren</button>
-              </div>
-            </div>
-            <div class="item">
-              <div>
-                <div style="font-weight:700">Petra Huber <span class="badge role-mitarbeiter" style="display:inline-flex">Mitarbeiter</span></div>
-                <div class="item-meta">petra.huber@demo.de · Q1 München · Zuletzt aktiv: gestern</div>
-              </div>
-              <div class="item-actions">
-                <button class="btn ghost sm">Bearbeiten</button>
-                <button class="btn sm danger" onclick="deactivateUser(this,'Petra Huber')">Deaktivieren</button>
-              </div>
-            </div>
-            <div class="item">
-              <div>
-                <div style="font-weight:700">Kai Berger <span class="badge role-mitarbeiter" style="display:inline-flex">Mitarbeiter</span></div>
-                <div class="item-meta">kai.berger@demo.de · Q2 Heidelberg · Zuletzt aktiv: heute</div>
-              </div>
-              <div class="item-actions">
-                <button class="btn ghost sm">Bearbeiten</button>
-                <button class="btn sm danger" onclick="deactivateUser(this,'Kai Berger')">Deaktivieren</button>
-              </div>
-            </div>
-            <div class="item">
-              <div>
-                <div style="font-weight:700">Sara Wolf <span class="badge role-mitarbeiter" style="display:inline-flex">Mitarbeiter</span></div>
-                <div class="item-meta">sara.wolf@demo.de · Q2 Heidelberg · Zuletzt aktiv: heute</div>
-              </div>
-              <div class="item-actions">
-                <button class="btn ghost sm">Bearbeiten</button>
-                <button class="btn sm danger" onclick="deactivateUser(this,'Sara Wolf')">Deaktivieren</button>
-              </div>
-            </div>
-            <div class="item">
-              <div>
-                <div style="font-weight:700">Anna Schmidt <span class="badge role-verwaltung" style="display:inline-flex">Verwaltung</span></div>
-                <div class="item-meta">verwaltung@demo.de · Alle Quartiere · Zuletzt aktiv: heute</div>
-              </div>
-              <div class="item-actions">
-                <button class="btn ghost sm">Bearbeiten</button>
-                <button class="btn sm danger" onclick="deactivateUser(this,'Anna Schmidt')">Deaktivieren</button>
-              </div>
-            </div>
-          </div>
+          <div class="item-list" id="vw-user-list"></div>
         </div>
       </div>
     </div>
@@ -1147,10 +1096,10 @@ const DEMO_MA_DATA = {
 };
 
 const DEMO_MA_TIMES = [
-  { name:'Lukas Mayer', soll:160, ist:161.3, konto:'+1:20', ampel:'ok', quartier:1 },
-  { name:'Petra Huber', soll:80, ist:76.5, konto:'-3:30', ampel:'warn', quartier:1 },
-  { name:'Kai Berger', soll:160, ist:158.0, konto:'-2:00', ampel:'warn', quartier:2 },
-  { name:'Sara Wolf', soll:80, ist:82.0, konto:'+2:00', ampel:'ok', quartier:2 },
+  { name:'Lukas Mayer', soll:160, ist:161.3, konto:'+1:20', ampel:'ok', quartier:1, sollStunden:160 },
+  { name:'Petra Huber', soll:80,  ist:76.5,  konto:'-3:30', ampel:'warn', quartier:1, sollStunden:80 },
+  { name:'Kai Berger',  soll:160, ist:158.0, konto:'-2:00', ampel:'warn', quartier:2, sollStunden:160 },
+  { name:'Sara Wolf',   soll:80,  ist:82.0,  konto:'+2:00', ampel:'ok',  quartier:2, sollStunden:80 },
 ];
 
 // =====================================================================
@@ -1974,6 +1923,7 @@ function vwTab(id, btn) {
   ['meldungen','mitarbeiter','users'].forEach(t => document.getElementById('vt-'+t).style.display = t===id?'':'none');
   document.querySelectorAll('[id^=vt-btn-]').forEach(b => { b.classList.remove('active'); b.style.background='transparent'; b.style.color='var(--primary)'; });
   btn.style.background='var(--primary)'; btn.style.color='#fff';
+  if (id === 'users') renderVwUsers();
 }
 
 // =====================================================================
@@ -2158,10 +2108,15 @@ function renderVwMa() {
 
   var maList = vwQuartierAktiv ? DEMO_MA_TIMES.filter(function(m){ return m.quartier === vwQuartierAktiv; }) : DEMO_MA_TIMES;
   maList.forEach(function(ma) {
-    var data = (DEMO_MA_DATA[ma.name] || {})[monat] || { soll: ma.soll, ist: ma.ist, konto: ma.konto, ampel: ma.ampel, aktivitaeten: [] };
-    var pct = Math.min(100, (data.ist / data.soll) * 100).toFixed(1);
-    var barClass = data.ampel === 'ok' ? 'ok' : data.ampel === 'warn' ? 'warn' : 'bad';
-    var kontoColor = data.ampel === 'ok' ? 'var(--ok)' : data.ampel === 'warn' ? 'var(--warn)' : 'var(--bad)';
+    var sollH = ma.sollStunden !== undefined ? ma.sollStunden : ma.soll;
+    var data = (DEMO_MA_DATA[ma.name] || {})[monat] || { soll: sollH, ist: ma.ist, konto: ma.konto, ampel: ma.ampel, aktivitaeten: [] };
+    data.soll = sollH; // Soll immer aus sollStunden nehmen
+    var konto = data.ist - sollH;
+    var kontoStr = (konto >= 0 ? '+' : '') + Math.floor(konto) + ':' + ('0' + Math.round(Math.abs(konto % 1) * 60)).slice(-2);
+    var ampel = Math.abs(konto) >= 10 ? 'bad' : Math.abs(konto) >= 8 ? 'warn' : 'ok';
+    var pct = Math.min(100, (data.ist / sollH) * 100).toFixed(1);
+    var barClass = ampel === 'ok' ? 'ok' : ampel === 'warn' ? 'warn' : 'bad';
+    var kontoColor = ampel === 'ok' ? 'var(--ok)' : ampel === 'warn' ? 'var(--warn)' : 'var(--bad)';
     var totalMin = data.aktivitaeten.reduce(function(s, a){ return s + a.dauer; }, 0);
 
     var wrap = document.createElement('div');
@@ -2175,10 +2130,11 @@ function renderVwMa() {
       + '<div style="font-weight:700;font-size:1rem">' + ma.name + '</div>'
       + '<span style="font-size:.8rem;color:var(--ink-soft);background:var(--surface);padding:.2rem .6rem;border-radius:999px">'
       + data.aktivitaeten.length + ' Aktivit\u00e4ten &middot; ' + totalMin + ' min gesamt</span>'
+      + '<button type="button" onclick="editMaSoll(\'' + ma.name + '\')" style="font-size:.75rem;background:none;border:1px solid var(--line);border-radius:4px;padding:.15rem .5rem;cursor:pointer;color:var(--ink-soft)" title="Soll-Stunden anpassen">\u270f Soll: ' + sollH + ' h</button>'
       + '</div>'
       + '<div style="font-size:.88rem;color:var(--ink-soft);margin-top:.4rem">'
-      + 'Ist: <strong>' + data.ist.toFixed(1) + ' h</strong> &nbsp;/&nbsp; Soll: <strong>' + data.soll + ' h</strong>'
-      + ' &nbsp;&middot;&nbsp; Konto: <strong style="color:' + kontoColor + '">' + data.konto + ' h</strong>'
+      + 'Ist: <strong>' + data.ist.toFixed(1) + ' h</strong> &nbsp;/&nbsp; Soll: <strong>' + sollH + ' h</strong>'
+      + ' &nbsp;&middot;&nbsp; Konto: <strong style="color:' + kontoColor + '">' + kontoStr + ' h</strong>'
       + '</div>'
       + '<div class="time-bar-wrap" style="margin-top:.5rem">'
       + '<div class="time-bar ' + barClass + '" style="width:' + pct + '%"></div>'
@@ -2230,6 +2186,67 @@ function renderVwMa() {
     wrap.appendChild(akList);
     container.appendChild(wrap);
   });
+}
+
+// =====================================================================
+// NUTZERVERWALTUNG – Soll-Stunden
+// =====================================================================
+function renderVwUsers() {
+  var list = document.getElementById('vw-user-list');
+  if (!list) return;
+  list.innerHTML = '';
+  DEMO_MA_TIMES.forEach(function(ma) {
+    var sollH = ma.sollStunden !== undefined ? ma.sollStunden : ma.soll;
+    var q = ma.quartier === 1 ? 'Q1 München' : 'Q2 Heidelberg';
+    var row = document.createElement('div');
+    row.id = 'ma-row-' + ma.name.replace(/\s/g,'_');
+    row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;border-bottom:1px solid var(--line);gap:1rem';
+    row.innerHTML = '<div>'
+      + '<strong>' + ma.name + '</strong>'
+      + '<span style="margin-left:.5rem;font-size:.78rem;color:var(--ink-soft);background:var(--surface);padding:.1rem .4rem;border-radius:999px">' + q + '</span>'
+      + '</div>'
+      + '<div style="display:flex;align-items:center;gap:.75rem">'
+      + '<span style="font-size:.88rem;color:var(--ink-soft)">Soll: <strong>' + sollH + ' h/Monat</strong></span>'
+      + '<button type="button" onclick="editMaSoll(\'' + ma.name + '\')" style="font-size:.8rem;background:none;border:1px solid var(--line);border-radius:4px;padding:.2rem .6rem;cursor:pointer;color:var(--primary)">Bearbeiten</button>'
+      + '</div>';
+    list.appendChild(row);
+  });
+}
+
+function editMaSoll(name) {
+  var rowId = 'ma-row-' + name.replace(/\s/g,'_');
+  var row = document.getElementById(rowId);
+  if (!row) return;
+  var ma = DEMO_MA_TIMES.find(function(m){ return m.name === name; });
+  if (!ma) return;
+  var sollH = ma.sollStunden !== undefined ? ma.sollStunden : ma.soll;
+  var q = ma.quartier === 1 ? 'Q1 München' : 'Q2 Heidelberg';
+  row.innerHTML = '<div>'
+    + '<strong>' + name + '</strong>'
+    + '<span style="margin-left:.5rem;font-size:.78rem;color:var(--ink-soft);background:var(--surface);padding:.1rem .4rem;border-radius:999px">' + q + '</span>'
+    + '</div>'
+    + '<div style="display:flex;align-items:center;gap:.5rem">'
+    + '<span style="font-size:.88rem;color:var(--ink-soft)">Soll (h/Monat):</span>'
+    + '<input type="number" id="soll-input-' + name.replace(/\s/g,'_') + '" value="' + sollH + '" min="1" max="300" step="1" style="width:70px;padding:.2rem .4rem;border:1px solid var(--primary);border-radius:4px;font-size:.88rem">'
+    + '<button type="button" onclick="saveMaSoll(\'' + name + '\')" style="font-size:.8rem;background:var(--primary);color:#fff;border:none;border-radius:4px;padding:.2rem .6rem;cursor:pointer">Speichern</button>'
+    + '<button type="button" onclick="renderVwUsers()" style="font-size:.8rem;background:none;border:1px solid var(--line);border-radius:4px;padding:.2rem .6rem;cursor:pointer;color:var(--ink-soft)">Abbrechen</button>'
+    + '</div>';
+}
+
+function saveMaSoll(name) {
+  var inputId = 'soll-input-' + name.replace(/\s/g,'_');
+  var input = document.getElementById(inputId);
+  if (!input) return;
+  var val = parseInt(input.value, 10);
+  if (isNaN(val) || val < 1) { alert('Bitte eine gültige Stundenzahl eingeben.'); return; }
+  var ma = DEMO_MA_TIMES.find(function(m){ return m.name === name; });
+  if (ma) {
+    ma.sollStunden = val;
+    ma.soll = val;
+  }
+  dbSave();
+  renderVwUsers();
+  renderVwMa();
 }
 
 // =====================================================================
