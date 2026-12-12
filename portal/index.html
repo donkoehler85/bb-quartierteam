@@ -983,8 +983,8 @@ const DEMO_MA_TIMES = [
 // =====================================================================
 // DATENBANK-BACKSYSTEM (localStorage + JSON Export/Import)
 // =====================================================================
-var DB_VERSION = 3;
-var DB_KEY = 'bb_qt_db_v3';
+var DB_VERSION = 4;
+var DB_KEY = 'bb_qt_db_v4';
 
 // Vollständigen DB-Stand speichern
 function dbSave() {
@@ -1018,6 +1018,7 @@ function dbLoad() {
       db.tasks.forEach(function(t){ DEMO_TASKS.push(t); });
     }
     if (db.maData && typeof db.maData === 'object') {
+      Object.keys(DEMO_MA_DATA).forEach(function(k){ DEMO_MA_DATA[k] = {}; });
       Object.keys(db.maData).forEach(function(name){
         DEMO_MA_DATA[name] = db.maData[name];
       });
@@ -1048,7 +1049,14 @@ function dbReset() {
   try {
     localStorage.removeItem(DB_KEY);
     localStorage.removeItem('bb_qt_tickets_v1');
+    localStorage.removeItem('bb_qt_db_v2');
+    localStorage.removeItem('bb_qt_db_v3');
   } catch(e) {}
+  // In-Memory zurücksetzen
+  DEMO_TICKETS.length = 0;
+  DEMO_TASKS.length = 0;
+  Object.keys(DEMO_MA_DATA).forEach(function(k){ DEMO_MA_DATA[k] = {}; });
+  DEMO_MA_TIMES.forEach(function(ma){ ma.ist = 0; ma.konto = '0:00'; ma.ampel = 'ok'; });
 }
 
 // JSON-Export als Download
