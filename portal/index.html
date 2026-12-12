@@ -1009,11 +1009,11 @@ function dbLoad() {
     var db = JSON.parse(raw);
     if (!db || db.version !== DB_VERSION) return; // veraltetes Schema ignorieren
 
-    if (Array.isArray(db.tickets) && db.tickets.length) {
+    if (Array.isArray(db.tickets)) {
       DEMO_TICKETS.length = 0;
       db.tickets.forEach(function(t){ DEMO_TICKETS.push(t); });
     }
-    if (Array.isArray(db.tasks) && db.tasks.length) {
+    if (Array.isArray(db.tasks)) {
       DEMO_TASKS.length = 0;
       db.tasks.forEach(function(t){ DEMO_TASKS.push(t); });
     }
@@ -1023,8 +1023,7 @@ function dbLoad() {
         DEMO_MA_DATA[name] = db.maData[name];
       });
     }
-    if (Array.isArray(db.maTimes) && db.maTimes.length) {
-      DEMO_MA_TIMES.length = 0;
+    if (Array.isArray(db.maTimes) && db.maTimes.length) {      DEMO_MA_TIMES.length = 0;
       db.maTimes.forEach(function(m){ DEMO_MA_TIMES.push(m); });
     }
   } catch(e) { console.warn('dbLoad fehlgeschlagen:', e); }
@@ -1438,10 +1437,28 @@ function submitBewMeldung(e) {
   var dateStr = ('0'+today.getDate()).slice(-2)+'.'+('0'+(today.getMonth()+1)).slice(-2)+'.'+today.getFullYear();
   var qid = bewSession && bewSession.quartier ? bewSession.quartier.id : 1;
   var fotos = Array.from(document.getElementById('bew-preview').querySelectorAll('.photo-thumb')).map(function(img){ return img.src; });
-  DEMO_TICKETS.push({ id:newId, cat:selectedCategory||'Sonstiges', bereich:bereich, prio:prio, status:'offen', date:dateStr, assignee:null, desc:desc, quartier:qid, werktage:0,
+  var newTicket = { id:newId, cat:selectedCategory||'Sonstiges', bereich:bereich, prio:prio, status:'offen', date:dateStr, assignee:null, desc:desc, quartier:qid, werktage:0,
     fotos: fotos,
     timeline:[ { ts:dateStr + ', ' + ('0'+today.getHours()).slice(-2) + ':' + ('0'+today.getMinutes()).slice(-2), label:'Meldung eingegangen', type:'created' } ]
+  };
+  DEMO_TICKETS.push(newTicket);
+
+  // Automatisch Aufgabe für Mitarbeiter anlegen
+  var maxTaskId = DEMO_TASKS.reduce(function(m,t){ return Math.max(m, t.id||0); }, 0);
+  var prioDue = prio === 'notfall' ? 'Dringend' : prio === 'hoch' ? 'Dringend' : 'Diese Woche';
+  DEMO_TASKS.push({
+    id: maxTaskId + 1,
+    title: (selectedCategory||'Sonstiges') + ': ' + bereich,
+    type: 'ticket',
+    prio: prio,
+    status: 'offen',
+    due: prioDue,
+    objekt: bewSession && bewSession.quartier ? bewSession.quartier.adresse : '',
+    quartier: qid,
+    ticket: 'Bewohnermeldung vom ' + dateStr,
+    ticketId: newId
   });
+
   lsSave();
   document.getElementById('status-key').textContent = newId;
   document.getElementById('bew-step2').style.display = 'none';
