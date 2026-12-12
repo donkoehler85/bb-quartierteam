@@ -961,162 +961,30 @@ const DEMO_QUARTIERE = [
 ];
 
 const DEMO_TASKS = [
-  { id:1, title:'Hauseingang säubern', type:'routine', prio:'mittel', status:'offen', due:'Heute', objekt:'Maximilianstraße 69', quartier:1 },
-  { id:2, title:'Treppenhaus OG 1 reinigen', type:'routine', prio:'mittel', status:'offen', due:'Heute', objekt:'Maximilianstraße 69', quartier:1 },
-  { id:3, title:'Beleuchtung Eingang prüfen', type:'ticket', prio:'hoch', status:'offen', due:'Dringend', objekt:'Maximilianstraße 69', quartier:1, ticket:'Bewohnermeldung vom 02.12.', ticketId:'QT-1002' },
-  { id:4, title:'Hof kehren', type:'routine', prio:'niedrig', status:'offen', due:'Diese Woche', objekt:'Maximilianstraße 69', quartier:1 },
-  { id:5, title:'Mülltonne Bereich bereinigen', type:'routine', prio:'niedrig', status:'erledigt', due:'02.12.2026', objekt:'Maximilianstraße 69', quartier:1 },
-  { id:6, title:'Eingangsbereich Heidelberg reinigen', type:'routine', prio:'mittel', status:'offen', due:'Heute', objekt:'Neuenheimer Landstraße 34', quartier:2 },
-  { id:7, title:'Treppenhaus Heidelberg wischen', type:'routine', prio:'mittel', status:'offen', due:'Heute', objekt:'Neuenheimer Landstraße 34', quartier:2 },
-  { id:8, title:'Außenanlage Heidelberg kontrollieren', type:'ticket', prio:'hoch', status:'offen', due:'Dringend', objekt:'Neuenheimer Landstraße 34', quartier:2, ticket:'Bewohnermeldung vom 07.12.', ticketId:'QT-2001' },
 ];
 
 const DEMO_TICKETS = [
-  { id:'QT-1001', cat:'Reinigung', bereich:'Treppenhaus OG 1', prio:'mittel', status:'offen', date:'04.12.2026', assignee:null, desc:'Schmutz auf den Stufen.', quartier:1,
-    werktage:4,
-    timeline:[
-      { ts:'04.12.2026, 09:14', label:'Meldung eingegangen', type:'created' },
-    ]},
-  { id:'QT-1002', cat:'Beleuchtung', bereich:'Eingangsbereich', prio:'hoch', status:'inbearbeitung', date:'02.12.2026', assignee:'Lukas Mayer', desc:'Licht funktioniert nicht.', quartier:1,
-    fotos:['data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIwIiBoZWlnaHQ9IjI0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMzIwIiBoZWlnaHQ9IjI0MCIgZmlsbD0iIzFhMjIzNiIvPjxjaXJjbGUgY3g9IjE2MCIgY3k9IjEwMCIgcj0iNDUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZDcwMCIgc3Ryb2tlLXdpZHRoPSI2Ii8+PGxpbmUgeDE9IjE2MCIgeTE9IjU1IiB4Mj0iMTYwIiB5Mj0iMTQ1IiBzdHJva2U9IiNmZmQ3MDAiIHN0cm9rZS13aWR0aD0iNiIvPjxsaW5lIHgxPSIxMTUiIHkxPSIxMDAiIHgyPSIyMDUiIHkyPSIxMDAiIHN0cm9rZT0iI2ZmZDcwMCIgc3Ryb2tlLXdpZHRoPSI2Ii8+PHRleHQgeD0iMTYwIiB5PSIxOTAiIGZpbGw9IiNhYWIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIj5EZWZla3RlIExldWNodGU8L3RleHQ+PHRleHQgeD0iMTYwIiB5PSIyMTAiIGZpbGw9IiM2NjciIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIj4wMi4xMi4yMDI2LCAxMTozMDwvdGV4dD48L3N2Zz4=','data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIwIiBoZWlnaHQ9IjI0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMzIwIiBoZWlnaHQ9IjI0MCIgZmlsbD0iIzIzMjgzNiIvPjxyZWN0IHg9IjYwIiB5PSI1MCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIxMjAiIHJ4PSI4IiBmaWxsPSIjMzM0Ii8+PHJlY3QgeD0iMTMwIiB5PSI3MCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjgwIiByeD0iNCIgZmlsbD0iIzIyMyIvPjxjaXJjbGUgY3g9IjE2MCIgY3k9IjkwIiByPSIxMiIgZmlsbD0iIzU1NiIvPjx0ZXh0IHg9IjE2MCIgeT0iMTkwIiBmaWxsPSIjYWFiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE0IiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiI+RWluZ2FuZ3NiZXJlaWNoPC90ZXh0Pjx0ZXh0IHg9IjE2MCIgeT0iMjEwIiBmaWxsPSIjNjY3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjExIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiI+MDIuMTIuMjAyNjwvdGV4dD48L3N2Zz4='],
-    werktage:5,
-    timeline:[
-      { ts:'02.12.2026, 11:30', label:'Meldung eingegangen', type:'created' },
-      { ts:'03.12.2026, 08:05', label:'Von Mitarbeiter übernommen', type:'assigned' },
-    ]},
-  { id:'QT-1003', cat:'Reparaturanfrage', bereich:'Keller', prio:'hoch', status:'offen', date:'01.12.2026', assignee:null, desc:'Türschloss klemmt.', quartier:1,
-    werktage:5,
-    timeline:[
-      { ts:'01.12.2026, 14:22', label:'Meldung eingegangen', type:'created' },
-    ]},
-  { id:'QT-1004', cat:'Außenanlage', bereich:'Hof', prio:'niedrig', status:'erledigt', date:'29.11.2026', assignee:'Lukas Mayer', desc:'Laub liegt herum.', proof:true, quartier:1,
-    werktage:1,
-    timeline:[
-      { ts:'29.11.2026, 10:00', label:'Meldung eingegangen', type:'created' },
-      { ts:'29.11.2026, 13:15', label:'Von Mitarbeiter übernommen', type:'assigned' },
-      { ts:'29.11.2026, 15:40', label:'Erledigt – Fotodokumentation hochgeladen', type:'done' },
-    ]},
-  { id:'QT-1005', cat:'Haustechnik', bereich:'Keller', prio:'notfall', status:'offen', date:'05.12.2026', assignee:null, desc:'Wasserrohr tropft.', quartier:1,
-    werktage:3,
-    timeline:[
-      { ts:'05.12.2026, 07:48', label:'Meldung eingegangen', type:'created' },
-    ]},
-  { id:'QT-2001', cat:'Außenanlage', bereich:'Hof', prio:'hoch', status:'offen', date:'07.12.2026', assignee:null, desc:'Äste nach Sturm auf dem Gehweg.', quartier:2,
-    werktage:2,
-    timeline:[
-      { ts:'07.12.2026, 08:30', label:'Meldung eingegangen', type:'created' },
-    ]},
-  { id:'QT-2002', cat:'Reinigung', bereich:'Treppenhaus EG', prio:'mittel', status:'inbearbeitung', date:'06.12.2026', assignee:'Kai Berger', desc:'Flecken auf dem Boden.', quartier:2,
-    fotos:['data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIwIiBoZWlnaHQ9IjI0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMzIwIiBoZWlnaHQ9IjI0MCIgZmlsbD0iI2YwZWNlNiIvPjxyZWN0IHg9IjAiIHk9IjE4MCIgd2lkdGg9IjMyMCIgaGVpZ2h0PSI2MCIgZmlsbD0iI2Q0YzBiMCIvPjxlbGxpcHNlIGN4PSIxMjAiIGN5PSIxODUiIHJ4PSIzMCIgcnk9IjEyIiBmaWxsPSIjYWE4ODY2IiBvcGFjaXR5PSIuNiIvPjxlbGxpcHNlIGN4PSIyMDAiIGN5PSIxOTAiIHJ4PSIyMCIgcnk9IjgiIGZpbGw9IiNhYTg4NjYiIG9wYWNpdHk9Ii41Ii8+PHRleHQgeD0iMTYwIiB5PSIxNjAiIGZpbGw9IiM4ODYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIj5GbGVja2VuIFRyZXBwZW5oYXVzPC90ZXh0Pjx0ZXh0IHg9IjE2MCIgeT0iMjMwIiBmaWxsPSIjNjY1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjExIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiI+MDYuMTIuMjAyNjwvdGV4dD48L3N2Zz4='],
-    werktage:3,
-    timeline:[
-      { ts:'06.12.2026, 10:00', label:'Meldung eingegangen', type:'created' },
-      { ts:'07.12.2026, 09:00', label:'Von Mitarbeiter übernommen', type:'assigned' },
-    ]},
-  { id:'QT-2003', cat:'Beleuchtung', bereich:'Eingangsbereich', prio:'mittel', status:'erledigt', date:'05.12.2026', assignee:'Sara Wolf', desc:'Lampe im Eingang defekt.', proof:true, quartier:2,
-    werktage:1,
-    timeline:[
-      { ts:'05.12.2026, 11:00', label:'Meldung eingegangen', type:'created' },
-      { ts:'05.12.2026, 14:00', label:'Von Mitarbeiter übernommen', type:'assigned' },
-      { ts:'05.12.2026, 16:30', label:'Erledigt – Fotodokumentation hochgeladen', type:'done' },
-    ]},
 ];
 
 const DEMO_MA_DATA = {
-  'Lukas Mayer': {
-    '2026-12': { soll:160, ist:161.3, konto:'+1:20', ampel:'ok',
-      aktivitaeten:[
-        { datum:'04.12.2026', aufgabe:'Treppenhaus reinigen', dauer:32, ticket:null },
-        { datum:'04.12.2026', aufgabe:'Eingangsbereich reinigen', dauer:18, ticket:null },
-        { datum:'03.12.2026', aufgabe:'Beleuchtung Eingang prüfen', dauer:25, ticket:'QT-1002' },
-        { datum:'02.12.2026', aufgabe:'Hof kehren', dauer:40, ticket:null },
-        { datum:'01.12.2026', aufgabe:'Mülltonne Bereich bereinigen', dauer:20, ticket:null },
-      ]},
-    '2026-11': { soll:160, ist:155.0, konto:'-5:00', ampel:'warn',
-      aktivitaeten:[
-        { datum:'29.11.2026', aufgabe:'Außenanlage Hof', dauer:35, ticket:'QT-1004' },
-        { datum:'27.11.2026', aufgabe:'Treppenhaus reinigen', dauer:30, ticket:null },
-        { datum:'25.11.2026', aufgabe:'Eingangsbereich reinigen', dauer:15, ticket:null },
-        { datum:'20.11.2026', aufgabe:'Hof kehren', dauer:45, ticket:null },
-        { datum:'15.11.2026', aufgabe:'Haustechnik Kontrolle', dauer:60, ticket:null },
-      ]},
-    '2026-10': { soll:160, ist:163.5, konto:'+3:30', ampel:'ok',
-      aktivitaeten:[
-        { datum:'31.10.2026', aufgabe:'Treppenhaus reinigen', dauer:32, ticket:null },
-        { datum:'28.10.2026', aufgabe:'Reparatur Türschloss', dauer:90, ticket:'QT-0998' },
-        { datum:'20.10.2026', aufgabe:'Hof kehren', dauer:40, ticket:null },
-        { datum:'10.10.2026', aufgabe:'Eingangsbereich reinigen', dauer:18, ticket:null },
-      ]},
-    '2026-09': { soll:160, ist:160.0, konto:'0:00', ampel:'ok',
-      aktivitaeten:[
-        { datum:'30.09.2026', aufgabe:'Treppenhaus reinigen', dauer:30, ticket:null },
-        { datum:'25.09.2026', aufgabe:'Hof kehren', dauer:35, ticket:null },
-        { datum:'15.09.2026', aufgabe:'Eingangsbereich reinigen', dauer:20, ticket:null },
-      ]},
-  },
-  'Petra Huber': {
-    '2026-12': { soll:80, ist:76.5, konto:'-3:30', ampel:'warn',
-      aktivitaeten:[
-        { datum:'04.12.2026', aufgabe:'Treppenhaus OG 1 reinigen', dauer:35, ticket:null },
-        { datum:'02.12.2026', aufgabe:'Eingangsbereich reinigen', dauer:15, ticket:null },
-        { datum:'01.12.2026', aufgabe:'Mülltonne Bereich', dauer:22, ticket:null },
-      ]},
-    '2026-11': { soll:80, ist:82.0, konto:'+2:00', ampel:'ok',
-      aktivitaeten:[
-        { datum:'28.11.2026', aufgabe:'Treppenhaus reinigen', dauer:30, ticket:null },
-        { datum:'20.11.2026', aufgabe:'Außenanlage', dauer:40, ticket:null },
-        { datum:'10.11.2026', aufgabe:'Hof kehren', dauer:35, ticket:null },
-      ]},
-    '2026-10': { soll:80, ist:78.0, konto:'-2:00', ampel:'warn',
-      aktivitaeten:[
-        { datum:'30.10.2026', aufgabe:'Treppenhaus reinigen', dauer:30, ticket:null },
-        { datum:'15.10.2026', aufgabe:'Eingangsbereich', dauer:18, ticket:null },
-      ]},
-    '2026-09': { soll:80, ist:80.0, konto:'0:00', ampel:'ok',
-      aktivitaeten:[
-        { datum:'29.09.2026', aufgabe:'Treppenhaus reinigen', dauer:30, ticket:null },
-        { datum:'15.09.2026', aufgabe:'Hof kehren', dauer:35, ticket:null },
-      ]},
-  },
-  'Kai Berger': {
-    '2026-12': { soll:160, ist:158.0, konto:'-2:00', ampel:'warn',
-      aktivitaeten:[
-        { datum:'07.12.2026', aufgabe:'Hof Heidelberg Äste beseitigen', dauer:45, ticket:'QT-2001' },
-        { datum:'06.12.2026', aufgabe:'Treppenhaus reinigen', dauer:30, ticket:null },
-        { datum:'05.12.2026', aufgabe:'Eingangsbereich reinigen', dauer:20, ticket:null },
-      ]},
-    '2026-11': { soll:160, ist:162.0, konto:'+2:00', ampel:'ok',
-      aktivitaeten:[
-        { datum:'28.11.2026', aufgabe:'Außenanlage kontrollieren', dauer:35, ticket:null },
-        { datum:'20.11.2026', aufgabe:'Treppenhaus reinigen', dauer:30, ticket:null },
-      ]},
-    '2026-10': { soll:160, ist:160.0, konto:'0:00', ampel:'ok', aktivitaeten:[] },
-    '2026-09': { soll:160, ist:155.0, konto:'-5:00', ampel:'warn', aktivitaeten:[] },
-  },
-  'Sara Wolf': {
-    '2026-12': { soll:80, ist:82.0, konto:'+2:00', ampel:'ok',
-      aktivitaeten:[
-        { datum:'05.12.2026', aufgabe:'Lampe Eingang tauschen', dauer:40, ticket:'QT-2003' },
-        { datum:'03.12.2026', aufgabe:'Eingangsbereich reinigen', dauer:18, ticket:null },
-      ]},
-    '2026-11': { soll:80, ist:78.0, konto:'-2:00', ampel:'warn', aktivitaeten:[] },
-    '2026-10': { soll:80, ist:80.0, konto:'0:00', ampel:'ok', aktivitaeten:[] },
-    '2026-09': { soll:80, ist:80.0, konto:'0:00', ampel:'ok', aktivitaeten:[] },
-  },
+  'Lukas Mayer': {},
+  'Petra Huber': {},
+  'Kai Berger':  {},
+  'Sara Wolf':   {},
 };
 
 const DEMO_MA_TIMES = [
-  { name:'Lukas Mayer', soll:160, ist:161.3, konto:'+1:20', ampel:'ok', quartier:1, sollStunden:160 },
-  { name:'Petra Huber', soll:80,  ist:76.5,  konto:'-3:30', ampel:'warn', quartier:1, sollStunden:80 },
-  { name:'Kai Berger',  soll:160, ist:158.0, konto:'-2:00', ampel:'warn', quartier:2, sollStunden:160 },
-  { name:'Sara Wolf',   soll:80,  ist:82.0,  konto:'+2:00', ampel:'ok',  quartier:2, sollStunden:80 },
+  { name:'Lukas Mayer', soll:160, ist:0, konto:'0:00', ampel:'ok', quartier:1, sollStunden:160 },
+  { name:'Petra Huber', soll:80,  ist:0, konto:'0:00', ampel:'ok', quartier:1, sollStunden:80 },
+  { name:'Kai Berger',  soll:160, ist:0, konto:'0:00', ampel:'ok', quartier:2, sollStunden:160 },
+  { name:'Sara Wolf',   soll:80,  ist:0, konto:'0:00', ampel:'ok', quartier:2, sollStunden:80 },
 ];
 
 // =====================================================================
 // DATENBANK-BACKSYSTEM (localStorage + JSON Export/Import)
 // =====================================================================
-var DB_VERSION = 2;
-var DB_KEY = 'bb_qt_db_v2';
+var DB_VERSION = 3;
+var DB_KEY = 'bb_qt_db_v3';
 
 // Vollständigen DB-Stand speichern
 function dbSave() {
