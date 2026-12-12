@@ -2395,15 +2395,18 @@ function openAssignModal(id, name) {
   assignTargetId = id;
   var assignTicket = DEMO_TICKETS.find(function(t){ return t.id === assignTargetId; });
   var ticketQ = assignTicket ? assignTicket.quartier : null;
-  var qName = ticketQ === 1 ? 'Q1 M\u00fcnchen' : ticketQ === 2 ? 'Q2 Heidelberg' : 'Alle Quartiere';
-  document.getElementById('assign-task-name').innerHTML = 'Meldung: <strong>' + name + '</strong>'
-    + '<br><span style="font-size:.78rem;color:var(--ink-soft)">Quartier: ' + qName + ' &mdash; nur zust\u00e4ndige Mitarbeiter werden angezeigt</span>';
+  var qName = ticketQ === 1 ? '\ud83c\udfe0 Q1 M\u00fcnchen' : ticketQ === 2 ? '\ud83c\udfe2 Q2 Heidelberg' : 'Alle Quartiere';
+  var staffInQ = DEMO_USERS.filter(function(u){ return u.role === 'staff' && (!ticketQ || u.quartier === ticketQ); });
+  document.getElementById('assign-task-name').innerHTML =
+    'Meldung: <strong>' + name + '</strong>'
+    + '<br><span style="font-size:.78rem;color:var(--ink-soft)">Quartier: <strong>' + qName + '</strong>'
+    + ' &mdash; ' + staffInQ.length + ' zust\u00e4ndige Mitarbeiter</span>';
   var sel = document.getElementById('assign-ma');
   sel.innerHTML = '<option value="">\u2013 w\u00e4hlen \u2013</option>';
-  DEMO_USERS.filter(function(u){ return u.role === 'staff' && (!ticketQ || u.quartier === ticketQ); }).forEach(function(u) {
+  staffInQ.forEach(function(u) {
     var opt = document.createElement('option');
     opt.value = u.name;
-    opt.textContent = u.name + (u.mustChangePw ? ' (Erstlogin ausstehend)' : '');
+    opt.textContent = u.name + (u.mustChangePw ? ' \u26a0 Erstlogin ausstehend' : '');
     sel.appendChild(opt);
   });
   var modal = document.getElementById('assign-modal');
